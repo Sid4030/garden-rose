@@ -88,7 +88,7 @@ const SWEET_QUOTES = [
   'Even on ordinary Tuesdays, your smile somehow feels like the good part of the story.',
   'A real bouquet forgets in a week — this little fountain garden remembers you forever.',
   'I couldn’t decide between roses, peonies, poppies, or sunflowers… so I planted them all.',
-  'Thoda dreamy hai, thoda cheesy bhi — bas aapke liye banaya hai, Vrinda.',
+  'Kuch dosti waqt se nahi, dil se banti hai — aur Tahreem aur Roma hamesha tumhare saath hain, Vrinda.',
   'You deserve quiet nights, warm laughter, and soft things that never fade.',
   'Every time the water ripples, think of it as a tiny reminder that you’re appreciated.',
   'Between the moonlight and the sunflowers, you’ve always had a little bit of both.',
