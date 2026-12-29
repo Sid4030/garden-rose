@@ -113,29 +113,40 @@ function createPixelFurTexture(baseHex, patchHexA, patchHexB) {
  * Super Cute Minecraft / 2D-Chibi Voxel 3D Cat walking, hopping & splashing
  * playfully inside the circular crystal fountain pool with REAL expanding ripples & water splashes!
  */
-export function createFountainCat(sharedUniforms, onPawSplash) {
+export function createFountainCat(sharedUniforms, onPawSplash, options = {}) {
+  const {
+    baseColor = '#fffaf4',
+    patchColor = '#ecad8c',
+    patchColorB = '#caa08a',
+    collarColor = '#eb6c94',
+    orbitOffset = 0.68,
+    orbitDir = 1,
+    behavior = 'stroll', // 'stroll' | 'jumpWaterfall'
+    targetWaterfallSide = 1,
+  } = options;
+
   const root = new THREE.Group();
   const bodyRig = new THREE.Group();
   root.add(bodyRig);
 
   const faceTex = createKawaiiCatFaceTexture();
-  const furTex = createPixelFurTexture('#fffaf4', '#f0b290', '#caa08a');
+  const furTex = createPixelFurTexture(baseColor, patchColor, patchColorB);
 
   const furMat = new THREE.MeshStandardMaterial({
     map: furTex,
-    emissive: new THREE.Color('#ffd8cc'),
-    emissiveIntensity: 0.16,
+    emissive: new THREE.Color(baseColor),
+    emissiveIntensity: 0.15,
     roughness: 0.85,
   });
   const whiteMat = new THREE.MeshStandardMaterial({
-    color: '#fffaf4',
-    emissive: new THREE.Color('#ffe2d6'),
-    emissiveIntensity: 0.16,
+    color: baseColor,
+    emissive: new THREE.Color(baseColor),
+    emissiveIntensity: 0.14,
     roughness: 0.85,
   });
   const patchMat = new THREE.MeshStandardMaterial({
-    color: '#ecad8c',
-    emissive: new THREE.Color('#8c5e48'),
+    color: patchColor,
+    emissive: new THREE.Color(patchColor),
     emissiveIntensity: 0.1,
     roughness: 0.85,
   });
@@ -146,9 +157,9 @@ export function createFountainCat(sharedUniforms, onPawSplash) {
     roughness: 0.65,
   });
   const collarMat = new THREE.MeshStandardMaterial({
-    color: '#eb6c94',
-    emissive: new THREE.Color('#d85882'),
-    emissiveIntensity: 0.22,
+    color: collarColor,
+    emissive: new THREE.Color(collarColor),
+    emissiveIntensity: 0.24,
     roughness: 0.5,
   });
   const bellMat = new THREE.MeshStandardMaterial({
@@ -333,72 +344,145 @@ export function createFountainCat(sharedUniforms, onPawSplash) {
     }
   }
 
-  // ---- Calm, Realistic Grounded Cat Walking Cycle strictly inside the Fountain Pool ----
-  let orbitAngle = 0.68;
+  // ---- Calm Stroll OR Playful Jump-Toward-Waterfall Choreography ----
+  let orbitAngle = orbitOffset;
   let catTime = 0;
   let lastWakeTime = 0;
+  let wasAirborne = false;
 
   function update(dt, elapsed) {
     catTime += dt;
 
-    // Gentle natural rhythm: calm steady stroll across shallow water -> brief curious pause
-    const speedCycle = Math.sin(catTime * 0.28);
-    const isPausing = speedCycle < -0.68;
-    const angularSpeed = isPausing ? 0.0 : 0.115;
+    if (behavior === 'jumpWaterfall') {
+      // Adorable repeating playful loop: crouch & aim -> leap gracefully toward the waterfall splash zone -> splash landing!
+      const cycle = (catTime * 0.34 + orbitOffset * 0.25) % 1.0;
+      const startX = targetWaterfallSide * 2.55;
+      const startZ = 2.45;
+      const endX = targetWaterfallSide * 2.85;
+      const endZ = -0.35;
 
-    orbitAngle += angularSpeed * dt;
+      let px = startX;
+      let pz = startZ;
+      let py = WATER_LEVEL - 0.015;
+      let lookX = endX;
+      let lookZ = endZ;
+      let pitch = 0;
+      let airborne = false;
 
-    const radius = 3.24 + Math.sin(orbitAngle * 2.0) * 0.34;
-    const x = Math.cos(orbitAngle) * radius;
-    const z = Math.sin(orbitAngle) * radius;
-
-    const nextA = orbitAngle + 0.05;
-    const nextR = 3.24 + Math.sin(nextA * 2.0) * 0.34;
-    const nx = Math.cos(nextA) * nextR;
-    const nz = Math.sin(nextA) * nextR;
-
-    // Keep paws planted naturally right at water level (zero floating or exaggerated jumping!)
-    root.position.set(x, WATER_LEVEL - 0.015, z);
-    root.lookAt(nx, WATER_LEVEL - 0.015, nz);
-
-    const gaitFreq = 4.6;
-    const swingAmp = isPausing ? 0.0 : 0.26;
-
-    // Very subtle natural breathing / stride weight shift (normal cat walk!)
-    bodyRig.position.y = isPausing
-      ? Math.sin(catTime * 1.9) * 0.004
-      : Math.abs(Math.sin(catTime * gaitFreq)) * 0.009;
-    bodyRig.rotation.z = isPausing ? 0.0 : Math.sin(catTime * gaitFreq) * 0.018;
-
-    // Calm curious head turn
-    headGroup.rotation.y = isPausing
-      ? Math.sin(catTime * 1.15) * 0.36
-      : Math.sin(catTime * 0.65) * 0.1;
-    headGroup.rotation.z = isPausing ? Math.sin(catTime * 0.9) * 0.06 : 0.0;
-
-    for (const leg of legs) {
-      const wave = Math.sin(catTime * gaitFreq + leg.phase);
-      leg.pivot.rotation.x = wave * swingAmp;
-
-      const isDown = wave < -0.22;
-      if (isDown && !leg.wasDown && !isPausing) {
-        leg.pivot.getWorldPosition(tmpPawWorld);
-        emitSplashAt(tmpPawWorld, 0.72);
-        if (onPawSplash) onPawSplash(tmpPawWorld.x, tmpPawWorld.z, elapsed);
+      if (cycle < 0.22) {
+        // Playful little wiggle crouch before pouncing toward the waterfall!
+        const c = cycle / 0.22;
+        bodyRig.position.y = -0.04 * Math.sin(c * Math.PI);
+        pitch = -0.14 * Math.sin(c * Math.PI);
+        px = startX;
+        pz = startZ;
+      } else if (cycle < 0.56) {
+        // Smooth parabolic joyful arc leaping straight toward the waterfall splash!
+        airborne = true;
+        const t = (cycle - 0.22) / 0.34;
+        px = THREE.MathUtils.lerp(startX, endX, t);
+        pz = THREE.MathUtils.lerp(startZ, endZ, t);
+        py = WATER_LEVEL + Math.sin(t * Math.PI) * 1.12;
+        pitch = (0.5 - t) * -0.82;
+        bodyRig.position.y = 0;
+      } else if (cycle < 0.72) {
+        // Soft water landing & happy splash!
+        px = endX;
+        pz = endZ;
+        lookX = startX;
+        lookZ = startZ;
+        bodyRig.position.y = -0.03 * Math.sin(((cycle - 0.56) / 0.16) * Math.PI);
+      } else {
+        // Calm walk back around to launch spot
+        const t = (cycle - 0.72) / 0.28;
+        px = THREE.MathUtils.lerp(endX, startX, t);
+        pz = THREE.MathUtils.lerp(endZ, startZ, t);
+        lookX = startX;
+        lookZ = startZ;
+        bodyRig.position.y = Math.abs(Math.sin(catTime * 5.2)) * 0.01;
       }
-      leg.wasDown = isDown;
-    }
 
-    if (!isPausing && elapsed - lastWakeTime > 0.78) {
-      lastWakeTime = elapsed;
-      if (onPawSplash) onPawSplash(x, z, elapsed);
-    }
+      if (wasAirborne && !airborne) {
+        const hitPt = new THREE.Vector3(px, WATER_LEVEL, pz);
+        emitSplashAt(hitPt, 1.55);
+        if (onPawSplash) onPawSplash(px, pz, elapsed);
+      }
+      wasAirborne = airborne;
 
-    // Calm graceful tail swish
-    for (let s = 0; s < tailSegments.length; s++) {
-      const wag = Math.sin(catTime * 2.2 - s * 0.5);
-      tailSegments[s].rotation.z = wag * (0.1 + s * 0.03);
-      tailSegments[s].rotation.x = s === 0 ? -0.58 : 0.12;
+      root.position.set(px, py, pz);
+      root.lookAt(lookX, py, lookZ);
+      bodyRig.rotation.x = pitch;
+
+      for (const leg of legs) {
+        if (airborne) {
+          leg.pivot.rotation.x = leg.phase === 0 ? -0.65 : 0.65;
+        } else if (cycle >= 0.72) {
+          leg.pivot.rotation.x = Math.sin(catTime * 5.2 + leg.phase) * 0.26;
+        } else {
+          leg.pivot.rotation.x = 0.0;
+        }
+      }
+      headGroup.rotation.y = Math.sin(catTime * 1.1) * 0.16;
+      for (let s = 0; s < tailSegments.length; s++) {
+        tailSegments[s].rotation.z = Math.sin(catTime * 4.5 - s * 0.5) * (0.14 + s * 0.04);
+      }
+    } else {
+      // Gentle natural rhythm: calm steady stroll across shallow water -> brief curious pause
+      const speedCycle = Math.sin(catTime * 0.28);
+      const isPausing = speedCycle < -0.68;
+      const angularSpeed = isPausing ? 0.0 : 0.115 * orbitDir;
+
+      orbitAngle += angularSpeed * dt;
+
+      const radius = 3.24 + Math.sin(orbitAngle * 2.0) * 0.34;
+      const x = Math.cos(orbitAngle) * radius;
+      const z = Math.sin(orbitAngle) * radius;
+
+      const nextA = orbitAngle + 0.05 * orbitDir;
+      const nextR = 3.24 + Math.sin(nextA * 2.0) * 0.34;
+      const nx = Math.cos(nextA) * nextR;
+      const nz = Math.sin(nextA) * nextR;
+
+      root.position.set(x, WATER_LEVEL - 0.015, z);
+      root.lookAt(nx, WATER_LEVEL - 0.015, nz);
+      bodyRig.rotation.x = 0;
+
+      const gaitFreq = 4.6;
+      const swingAmp = isPausing ? 0.0 : 0.26;
+
+      bodyRig.position.y = isPausing
+        ? Math.sin(catTime * 1.9) * 0.004
+        : Math.abs(Math.sin(catTime * gaitFreq)) * 0.009;
+      bodyRig.rotation.z = isPausing ? 0.0 : Math.sin(catTime * gaitFreq) * 0.018;
+
+      headGroup.rotation.y = isPausing
+        ? Math.sin(catTime * 1.15) * 0.36
+        : Math.sin(catTime * 0.65) * 0.1;
+      headGroup.rotation.z = isPausing ? Math.sin(catTime * 0.9) * 0.06 : 0.0;
+
+      for (const leg of legs) {
+        const wave = Math.sin(catTime * gaitFreq + leg.phase);
+        leg.pivot.rotation.x = wave * swingAmp;
+
+        const isDown = wave < -0.22;
+        if (isDown && !leg.wasDown && !isPausing) {
+          leg.pivot.getWorldPosition(tmpPawWorld);
+          emitSplashAt(tmpPawWorld, 0.72);
+          if (onPawSplash) onPawSplash(tmpPawWorld.x, tmpPawWorld.z, elapsed);
+        }
+        leg.wasDown = isDown;
+      }
+
+      if (!isPausing && elapsed - lastWakeTime > 0.78) {
+        lastWakeTime = elapsed;
+        if (onPawSplash) onPawSplash(x, z, elapsed);
+      }
+
+      for (let s = 0; s < tailSegments.length; s++) {
+        const wag = Math.sin(catTime * 2.2 - s * 0.5);
+        tailSegments[s].rotation.z = wag * (0.1 + s * 0.03);
+        tailSegments[s].rotation.x = s === 0 ? -0.58 : 0.12;
+      }
     }
 
     // Update ballistic water-splash droplets falling cleanly back into the pond!

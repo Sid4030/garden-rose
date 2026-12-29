@@ -27,6 +27,7 @@ import { createButterflyFlock, createAtmosphereParticles } from './butterflies.j
 import { createAsciiSpiritFlowers } from './asciiFlowers.js';
 import { createFountainCat } from './cat.js';
 import { createStorybookLanternsAndGroundHeart } from './lanterns.js';
+import { createStorybookCastle } from './castle.js';
 import { GardenAudio } from './audio.js';
 
 // --- Five Heavenly Aura & Butterfly Themes ---
@@ -237,16 +238,49 @@ scene.add(createCelestialRoseArchway(sharedUniforms, textures).group);
 const asciiSpiritFlowers = createAsciiSpiritFlowers(sharedUniforms);
 scene.add(asciiSpiritFlowers.group);
 
-// Articulated Cute Minecraft Voxel Cat strolling naturally inside the fountain pool
-const fountainCat = createFountainCat(sharedUniforms, (wx, wz, t) => {
-  reflectionPool.triggerWaterRipple(wx, wz, t);
-});
-scene.add(fountainCat.group);
-scene.add(fountainCat.splashPoints);
+// Three Cute Minecraft Voxel Cats: 1 calico strolling calmly + 2 playful cats jumping toward the waterfalls!
+const onCatSplash = (wx, wz, t) => reflectionPool.triggerWaterRipple(wx, wz, t);
 
-// Grounded Glowing Heart-Shaped Flower Bed + Mossy Stone Garden Lamps + Rising Tangled Sky Lanterns!
+const fountainCat = createFountainCat(sharedUniforms, onCatSplash, {
+  baseColor: '#fffaf4',
+  patchColor: '#ecad8c',
+  patchColorB: '#caa08a',
+  collarColor: '#eb6c94',
+  orbitOffset: 0.68,
+  behavior: 'stroll',
+});
+const catLavender = createFountainCat(sharedUniforms, onCatSplash, {
+  baseColor: '#f6f0ff',
+  patchColor: '#c3a2ec',
+  patchColorB: '#a688d8',
+  collarColor: '#7be0c8',
+  orbitOffset: 0.15,
+  behavior: 'jumpWaterfall',
+  targetWaterfallSide: -1,
+});
+const catGinger = createFountainCat(sharedUniforms, onCatSplash, {
+  baseColor: '#fff4df',
+  patchColor: '#f29e52',
+  patchColorB: '#d87a38',
+  collarColor: '#72b8ff',
+  orbitOffset: 1.85,
+  behavior: 'jumpWaterfall',
+  targetWaterfallSide: 1,
+});
+
+const allCats = [fountainCat, catLavender, catGinger];
+for (const c of allCats) {
+  scene.add(c.group);
+  scene.add(c.splashPoints);
+}
+
+// Grounded BIG Glowing Heart-Shaped Flower Bed + Mossy Stone Garden Lamps + Rising Tangled Sky Lanterns!
 const storybookLanterns = createStorybookLanternsAndGroundHeart(sharedUniforms, textures);
 scene.add(storybookLanterns.group);
+
+// Fairytale Open-Storybook Tangled Tower Castle resting beside Vrinda's garden!
+const storybookCastle = createStorybookCastle(sharedUniforms, textures);
+scene.add(storybookCastle.group);
 
 const grassMeadow = createGrassMeadow(sharedUniforms, isTouchDevice ? 96000 : 155000);
 scene.add(grassMeadow);
@@ -813,12 +847,12 @@ function evaluateCinematicCamera(t) {
   const portraitT = Math.max(0, Math.min(1, (1.05 - aspect) / 0.6));
 
   if (!hasEntered) {
-    // Cover-art composition framing the twin waterfall fountains, archway, moon & all 9 bloom species!
-    const sway = Math.sin(t * 0.2) * (1.1 - portraitT * 0.45);
-    const zDist = THREE.MathUtils.lerp(8.15, 8.65, portraitT);
-    const camY = THREE.MathUtils.lerp(1.62, 2.08, portraitT) + Math.sin(t * 0.3) * 0.06;
-    camPos.set(sway, camY, zDist);
-    camLook.set(0, THREE.MathUtils.lerp(1.32, 0.85, portraitT), -1.1);
+    // Cover-art composition framing the twin waterfalls, glowing hearts, storybook tower castle & all 3 cats!
+    const sway = Math.sin(t * 0.2) * (0.95 - portraitT * 0.4);
+    const zDist = THREE.MathUtils.lerp(8.95, 9.35, portraitT);
+    const camY = THREE.MathUtils.lerp(1.92, 2.28, portraitT) + Math.sin(t * 0.3) * 0.06;
+    camPos.set(sway + THREE.MathUtils.lerp(0.85, 0.2, portraitT), camY, zDist);
+    camLook.set(THREE.MathUtils.lerp(-1.15, -0.35, portraitT), THREE.MathUtils.lerp(1.62, 1.05, portraitT), -1.8);
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     return;
@@ -898,9 +932,10 @@ function animate(timestamp) {
     sharedUniforms.uTime.value = ambientClock;
     atmosphere.updateDrifters(ambientClock);
     updateBursts(dt);
-    fountainCat.update(dt, ambientClock);
+    for (const c of allCats) c.update(dt, ambientClock);
     fountainWaterfall.updateHearts(ambientClock);
     storybookLanterns.update(ambientClock);
+    storybookCastle.update(ambientClock);
 
     if (hasEntered) {
       storyTime += dt;
@@ -976,6 +1011,6 @@ window.addEventListener('resize', () => {
   bloomPass.resolution.set(Math.floor(w * 0.72), Math.floor(h * 0.72));
   atmosphere.fireflyMat.uniforms.uPixelRatio.value = dpr;
   fountainWaterfall.mistMat.uniforms.uPixelRatio.value = dpr;
-  fountainCat.splashMat.uniforms.uPixelRatio.value = dpr;
+  for (const c of allCats) c.splashMat.uniforms.uPixelRatio.value = dpr;
   burstMat.uniforms.uPixelRatio.value = dpr;
 });

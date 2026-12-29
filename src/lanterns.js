@@ -91,57 +91,67 @@ export function createStorybookLanternsAndGroundHeart(sharedUniforms, textures) 
   const bedDotGeo = new THREE.SphereGeometry(0.042, 8, 6);
   const bedDotMat = new THREE.MeshBasicMaterial({ color: '#ffdf9e' });
 
-  // Place a GRAND unmistakable grounded heart-shaped flower border hugging the fountain terrace on the soil!
-  const outerHeartCount = 72;
+  // Place a GRAND unmistakable glowing heart-shaped flower border on the mossy ground (larger & elevated above grass so zero flowers hide it!)
+  const outerHeartCount = 92;
   const stemMat = new THREE.MeshStandardMaterial({ color: '#2b4d22', roughness: 0.72 });
-  const shortStemGeo = new THREE.CylinderGeometry(0.018, 0.026, 0.18, 6);
+  const shortStemGeo = new THREE.CylinderGeometry(0.022, 0.032, 0.28, 6);
+  const glowRibbonPts = [];
 
   for (let i = 0; i < outerHeartCount; i++) {
     const t = (i / outerHeartCount) * TAU;
     const rawX = (16 * Math.pow(Math.sin(t), 3)) / 16;
     const rawZ = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16;
 
-    // Scale heart cleanly OUTSIDE the pool rim (pool radius = 5.4m) so every single flower sits firmly on solid soil!
-    const x = rawX * 7.65;
-    const z = rawZ * 7.25 + 0.55;
-    const distFromCenter = Math.hypot(x, z);
-    if (distFromCenter < 5.62) {
-      const push = 5.68 / Math.max(0.1, distFromCenter);
-      const px = x * push;
-      const pz = z * push;
-      const gy = terrainHeight(px, pz);
-      placeGroundedHeartBloom(px, gy, pz, i);
-    } else {
-      const gy = terrainHeight(x, z);
-      placeGroundedHeartBloom(x, gy, z, i);
+    // Larger bold heart contour sweeping clearly around the fountain pool on solid soil!
+    let px = rawX * 10.6;
+    let pz = rawZ * 10.0 + 0.65;
+    const distFromCenter = Math.hypot(px, pz);
+    if (distFromCenter < 5.95) {
+      const push = 6.0 / Math.max(0.1, distFromCenter);
+      px *= push;
+      pz *= push;
     }
+    const gy = terrainHeight(px, pz);
+    placeGroundedHeartBloom(px, gy, pz, i);
+    glowRibbonPts.push(new THREE.Vector3(px, gy + 0.12, pz));
   }
 
+  // Luminous soft golden fairy-light heart contour line resting along the mossy ground soil
+  const ribbonCurve = new THREE.CatmullRomCurve3(glowRibbonPts, true);
+  const ribbonGeo = new THREE.TubeGeometry(ribbonCurve, 140, 0.055, 6, true);
+  const ribbonMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#ffbedb'),
+    transparent: true,
+    opacity: 0.72,
+  });
+  group.add(new THREE.Mesh(ribbonGeo, ribbonMat));
+
   function placeGroundedHeartBloom(x, gy, z, i) {
-    // Grounded mossy tuft cushion right under each flower so it sits naturally in the soil
-    const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.08, 10), mossBedMat);
-    cushion.position.set(x, gy + 0.01, z);
+    // Elevated lush mossy bed tuft cushion so the glowing heart stands prominently ABOVE surrounding grass without disturbing existing flowers!
+    const cushion = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.18, 10), mossBedMat);
+    cushion.position.set(x, gy + 0.06, z);
     cushion.receiveShadow = true;
     group.add(cushion);
 
     const stem = new THREE.Mesh(shortStemGeo, stemMat);
-    stem.position.set(x, gy + 0.09, z);
+    stem.position.set(x, gy + 0.22, z);
     group.add(stem);
 
     const geo = i % 3 === 0 ? heartRoseGeoA : i % 3 === 1 ? heartRoseGeoB : heartRoseGeoC;
     const mat = i % 3 === 0 ? gMatA : i % 3 === 1 ? gMatB : gMatC;
     const bloom = new THREE.Mesh(geo, mat);
-    const sc = 0.96 + (i % 3) * 0.14;
+    const sc = 1.48 + (i % 3) * 0.18;
     bloom.scale.setScalar(sc);
-    bloom.position.set(x, gy + 0.17, z);
+    bloom.position.set(x, gy + 0.48, z);
     bloom.rotation.set(0.12 * Math.sin(i), i * 1.1, 0.12 * Math.cos(i));
     bloom.castShadow = true;
     group.add(bloom);
 
-    // Warm fairy light bead nestled right on the mossy soil between every other heart rose
+    // Warm fairy light bead nestled right beside every heart rose
     if (i % 2 === 0) {
       const lightDot = new THREE.Mesh(bedDotGeo, bedDotMat);
-      lightDot.position.set(x + Math.sin(i * 2.1) * 0.18, gy + 0.08, z + Math.cos(i * 2.1) * 0.18);
+      lightDot.scale.setScalar(1.35);
+      lightDot.position.set(x + Math.sin(i * 2.1) * 0.24, gy + 0.24, z + Math.cos(i * 2.1) * 0.24);
       group.add(lightDot);
     }
   }

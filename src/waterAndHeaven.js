@@ -704,13 +704,14 @@ export function createFountainWaterfall(sharedUniforms, textures, reflectTexture
   const miniPearlGeo = new THREE.SphereGeometry(0.022, 8, 6);
   const reflectConsumers = [];
 
-  // Build Twin Tiered Alabaster Cascading Waterfall Fountains flanking the Rose Archway!
+  // Build Twin Larger Tiered Alabaster Cascading Waterfall Fountains flanking the Rose Archway!
   for (const side of [-1, 1]) {
     const fGroup = new THREE.Group();
     const baseX = side * 3.35;
     const baseZ = -1.65;
     fGroup.position.set(baseX, WATER_LEVEL, baseZ);
     fGroup.rotation.y = side * -0.58;
+    fGroup.scale.setScalar(1.2);
 
     // Stepped wet-stone plinth rising smoothly out of the pool
     const baseStep = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.82, 0.14, 24), wetStoneMat);
@@ -988,21 +989,21 @@ export function createFountainWaterfall(sharedUniforms, textures, reflectTexture
     return h;
   };
 
-  // Crown Centerpiece Glowing Flower Heart right above the main fountain sanctuary!
-  const centerHeart = buildFloatingFlowerHeart(new THREE.Vector3(0, 3.12, -1.62), 1.12, 1.04, 24, 0);
+  // Crown Centerpiece Glowing Flower Heart right above the main fountain sanctuary (bigger & grander!)
+  const centerHeart = buildFloatingFlowerHeart(new THREE.Vector3(0, 3.38, -1.62), 1.48, 1.38, 28, 0);
   // Twin delicate Glowing Flower Hearts hovering directly above the left & right waterfall fountains!
-  const leftHeart = buildFloatingFlowerHeart(new THREE.Vector3(-3.35, 2.52, -1.65), 0.56, 0.52, 14, 0.45);
-  const rightHeart = buildFloatingFlowerHeart(new THREE.Vector3(3.35, 2.52, -1.65), 0.56, 0.52, 14, -0.45);
+  const leftHeart = buildFloatingFlowerHeart(new THREE.Vector3(-3.35, 2.86, -1.65), 0.7, 0.65, 16, 0.45);
+  const rightHeart = buildFloatingFlowerHeart(new THREE.Vector3(3.35, 2.86, -1.65), 0.7, 0.65, 16, -0.45);
 
   heartGroup.add(centerHeart, leftHeart, rightHeart);
   group.add(heartGroup);
 
   function updateHearts(time) {
-    centerHeart.position.y = 3.12 + Math.sin(time * 1.1) * 0.09;
+    centerHeart.position.y = 3.38 + Math.sin(time * 1.1) * 0.09;
     centerHeart.rotation.y = Math.sin(time * 0.45) * 0.12;
-    leftHeart.position.y = 2.52 + Math.sin(time * 1.35 + 1.0) * 0.08;
+    leftHeart.position.y = 2.86 + Math.sin(time * 1.35 + 1.0) * 0.08;
     leftHeart.rotation.y = 0.45 + Math.sin(time * 0.6) * 0.18;
-    rightHeart.position.y = 2.52 + Math.sin(time * 1.35 + 2.4) * 0.08;
+    rightHeart.position.y = 2.86 + Math.sin(time * 1.35 + 2.4) * 0.08;
     rightHeart.rotation.y = -0.45 - Math.sin(time * 0.6) * 0.18;
   }
 
