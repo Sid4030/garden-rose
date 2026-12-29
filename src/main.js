@@ -112,7 +112,7 @@ const personalizeBtn = document.getElementById('personalize-btn');
 const chapterMessage = document.getElementById('chapter-name');
 
 introDedication.textContent = `For Dear ${recipientName}`;
-document.title = `Rosarium — For Dear ${recipientName}`;
+document.title = 'rose-garden';
 if (recipientName.toLowerCase() !== 'vrinda') {
   chapterMessage.textContent = `${recipientName.toLowerCase()} abhi etna bana ha but i think i can improve this`;
 }
