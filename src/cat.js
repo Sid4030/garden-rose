@@ -4,7 +4,7 @@ import { WATER_LEVEL } from './waterAndHeaven.js';
 const TAU = Math.PI * 2;
 
 /**
- * Generates a crisp nearest-neighbor pixel-art face texture (16x16 Minecraft / kawaii 2D style!)
+ * Generates a crisp nearest-neighbor pixel-art face texture (16x16 blocky chibi style)
  * with big glossy dark eyes, white sparkle pixels, rosy blush cheeks, tiny pink nose & cute 'w' mouth.
  */
 function createKawaiiCatFaceTexture() {
@@ -80,7 +80,7 @@ function createKawaiiCatFaceTexture() {
 }
 
 /**
- * Generates a crisp pixel-art calico fur patch texture for Minecraft-style voxel cat body!
+ * Generates a crisp pixel-art calico fur patch texture for the voxel cat body.
  */
 function createPixelFurTexture(baseHex, patchHexA, patchHexB) {
   const size = 8;
@@ -110,7 +110,7 @@ function createPixelFurTexture(baseHex, patchHexA, patchHexB) {
 }
 
 /**
- * Super Cute Minecraft / 2D-Chibi Voxel 3D Cat walking, hopping & splashing
+ * Cute blocky chibi voxel 3D cat walking, hopping & splashing
  * playfully inside the circular crystal fountain pool with REAL expanding ripples & water splashes!
  */
 export function createFountainCat(sharedUniforms, onPawSplash, options = {}) {
@@ -176,7 +176,7 @@ export function createFountainCat(sharedUniforms, onPawSplash, options = {}) {
     roughness: 0.8,
   });
 
-  // ---- Chunky Adorable Minecraft Chibi Body ----
+  // ---- Chunky Adorable Chibi Body ----
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.42), furMat);
   body.position.set(0, 0.25, 0);
   body.castShadow = true;
@@ -192,7 +192,7 @@ export function createFountainCat(sharedUniforms, onPawSplash, options = {}) {
   bell.position.set(0, 0.225, 0.235);
   bodyRig.add(bell);
 
-  // ---- Oversized Chibi Square Minecraft Head with Kawaii Pixel Face ----
+  // ---- Oversized Chibi Square Head with Pixel Face ----
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 0.38, 0.24);
   bodyRig.add(headGroup);
@@ -210,7 +210,7 @@ export function createFountainCat(sharedUniforms, onPawSplash, options = {}) {
   head.castShadow = true;
   headGroup.add(head);
 
-  // Cute blocky Minecraft ears with blush pink inner pixels!
+  // Cute blocky ears with blush pink inner pixels!
   for (const side of [-1, 1]) {
     const ear = new THREE.Mesh(
       new THREE.BoxGeometry(0.085, 0.095, 0.06),
@@ -225,7 +225,7 @@ export function createFountainCat(sharedUniforms, onPawSplash, options = {}) {
     headGroup.add(inner);
   }
 
-  // ---- Stubby Bouncy Minecraft Voxel Legs with Pink Toe Beans ----
+  // ---- Stubby Bouncy Voxel Legs with Pink Toe Beans ----
   const legs = [];
   const legSpecs = [
     { x: 0.09, z: 0.14, phase: 0.0 },

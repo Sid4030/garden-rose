@@ -6,7 +6,7 @@ const TAU = Math.PI * 2;
 
 /**
  * Generates an embossed leather-and-gold Sun-Dial Storybook cover texture
- * inspired directly by the opening book in the user's Tangled reference video (ref2.mp4).
+ * Original embossed leather-and-gold sun-dial storybook cover texture.
  */
 function createStorybookCoverTexture() {
   const size = 256;
@@ -93,7 +93,7 @@ function createParchmentPageTexture() {
 }
 
 /**
- * Fairytale Tangled / Rapunzel Stone Tower Castle blooming directly out of an open gilded
+ * Original fairytale stone tower castle blooming directly out of an open gilded
  * storybook perched on a mossy stone bluff right beside Vrinda's garden!
  */
 export function createStorybookCastle(sharedUniforms, textures) {
@@ -248,7 +248,7 @@ export function createStorybookCastle(sharedUniforms, textures) {
   chamber.castShadow = true;
   towerGroup.add(chamber);
 
-  // Iconic Tangled tall conical indigo-slate roof + gold spire!
+  // Tall conical indigo-slate roof + gold spire!
   const roof = new THREE.Mesh(new THREE.ConeGeometry(2.05, 4.45, 22), roofSlateMat);
   roof.position.y = 9.92;
   roof.castShadow = true;

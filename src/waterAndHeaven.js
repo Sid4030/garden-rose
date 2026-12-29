@@ -1285,7 +1285,7 @@ export function createHeavenlyCelestialSky(sharedUniforms, textures) {
 
 /**
  * Heavenly Alabaster Celestial Moon-Gate Archway behind the central rose bouquet island,
- * climbed by 3D Pierre de Ronsard & Moonlight roses and draped with warm fairy-pearl lights!
+ * climbed by 3D Blush & Moonlight roses and draped with warm fairy-pearl lights!
  */
 export function createCelestialRoseArchway(sharedUniforms, textures) {
   const group = new THREE.Group();

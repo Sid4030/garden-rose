@@ -5,7 +5,7 @@ import { terrainHeight } from './meadow.js';
 const TAU = Math.PI * 2;
 
 /**
- * Inspired directly by the user's Tangled / Rapunzel reference video (ref2.mp4):
+ * Original storybook lantern & grounded heart garden system:
  * 1. Grounded Glowing Heart-Shaped Flower Bed seated directly on the mossy earth around the fountain pool!
  * 2. Mossy Stone Garden Terrace Lanterns firmly seated on the ground with warm flickering amber glass.
  * 3. Smoothly rising Animated Golden Paper Sky Lanterns launching from the garden perimeter into the sky
@@ -214,7 +214,7 @@ export function createStorybookLanternsAndGroundHeart(sharedUniforms, textures) 
     group.add(lGroup);
   });
 
-  // ---- 3. Animated Tangled / Rapunzel Golden Paper Sky Lanterns Rising From the Garden Ground! ----
+  // ---- 3. Animated Golden Paper Sky Lanterns Rising From the Garden Ground! ----
   const skyLanternCount = 26;
   const paperMat = new THREE.ShaderMaterial({
     uniforms: { ...sharedUniforms },

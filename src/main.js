@@ -238,7 +238,7 @@ scene.add(createCelestialRoseArchway(sharedUniforms, textures).group);
 const asciiSpiritFlowers = createAsciiSpiritFlowers(sharedUniforms);
 scene.add(asciiSpiritFlowers.group);
 
-// Three Cute Minecraft Voxel Cats: 1 calico strolling calmly + 2 playful cats jumping toward the waterfalls!
+// Three Cute Voxel Cats: 1 calico strolling calmly + 2 playful cats jumping toward the waterfalls!
 const onCatSplash = (wx, wz, t) => reflectionPool.triggerWaterRipple(wx, wz, t);
 
 const fountainCat = createFountainCat(sharedUniforms, onCatSplash, {
@@ -274,11 +274,11 @@ for (const c of allCats) {
   scene.add(c.splashPoints);
 }
 
-// Grounded BIG Glowing Heart-Shaped Flower Bed + Mossy Stone Garden Lamps + Rising Tangled Sky Lanterns!
+// Grounded BIG Glowing Heart-Shaped Flower Bed + Mossy Stone Garden Lamps + Rising Sky Lanterns!
 const storybookLanterns = createStorybookLanternsAndGroundHeart(sharedUniforms, textures);
 scene.add(storybookLanterns.group);
 
-// Fairytale Open-Storybook Tangled Tower Castle resting beside Vrinda's garden!
+// Fairytale Open-Storybook Tower Castle resting beside Vrinda's garden!
 const storybookCastle = createStorybookCastle(sharedUniforms, textures);
 scene.add(storybookCastle.group);
 
@@ -626,13 +626,13 @@ poetryStage.addEventListener('click', () => {
   if (hasEntered) showRandomQuote(false);
 });
 
-// --- Game Title Entry & 3-Second Hinglish Aerial Banner ---
+// --- Game Title Entry & 5.5-Second Hinglish Aerial Banner ---
 const introVeil = document.getElementById('intro-veil');
 const cinemaBars = document.getElementById('cinema-bars');
 const hud = document.getElementById('hud');
 const chapterBanner = document.getElementById('chapter-banner');
 
-function flashVrindaMessage(durationMs = 3000) {
+function flashVrindaMessage(durationMs = 5500) {
   if (!chapterBanner) return;
   window.clearTimeout(bannerTimer);
   chapterBanner.classList.remove('is-hidden');
@@ -665,8 +665,8 @@ function startGardenExperience() {
 
   hud.classList.remove('is-hidden');
   showRandomQuote(true);
-  // Display the centered Hinglish intro note for 3 seconds during the aerial fly-in!
-  flashVrindaMessage(3000);
+  // Display the centered Hinglish intro note for 5.5 seconds then smoothly fade out!
+  flashVrindaMessage(5500);
 
   asciiIntro.triggerEnterWarp(() => {
     isEntering = false;
@@ -739,7 +739,7 @@ document.getElementById('replay-btn').addEventListener('click', () => {
   document.querySelectorAll('[data-mood]').forEach((b) => {
     b.classList.toggle('is-active', b.dataset.mood === 'auto');
   });
-  flashVrindaMessage(3000);
+  flashVrindaMessage(5500);
 });
 
 // Gift Link Personalizer Dialog

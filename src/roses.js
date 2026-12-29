@@ -46,7 +46,7 @@ export const ROSE_VARIETIES = [
   {
     id: 'juliette',
     name: "Rosa 'Juliette'",
-    subtitle: 'David Austin English Cupped Rose',
+    subtitle: 'English Cupped Apricot Rose',
     meaning: 'For your golden laughter, effortless warmth, and every ordinary day you brighten.',
     petals: 46,
     style: 'englishCup',
@@ -65,7 +65,7 @@ export const ROSE_VARIETIES = [
   {
     id: 'eden',
     name: "Rosa 'Eden Blush'",
-    subtitle: 'Pierre de Ronsard Climbing Rose',
+    subtitle: 'Blush Antique Climbing Rose',
     meaning: 'For your tenderness, grace, and the gentle way you make the whole world softer.',
     petals: 44,
     style: 'antiqueCup',

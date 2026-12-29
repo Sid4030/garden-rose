@@ -354,6 +354,25 @@ textarea:focus-visible {
   color: rgba(250, 245, 239, 0.52);
 }
 
+.entry-credit {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 245, 235, 0.66);
+}
+
+.dock-credit {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: rgba(255, 246, 239, 0.58);
+  padding-inline-start: 0.15rem;
+}
+
 /* ---------- Brief Prestige Game Chapter Banner ---------- */
 .chapter-banner {
   position: fixed;
@@ -368,7 +387,7 @@ textarea:focus-visible {
   text-shadow:
     0 2px 12px rgba(5, 3, 12, 0.96),
     0 6px 32px rgba(5, 3, 12, 0.88);
-  transition: opacity 0.8s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 1.15s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chapter-banner.is-hidden {

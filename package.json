@@ -1,9 +1,11 @@
 {
-  "name": "eternal-rose-garden",
+  "name": "rose-garden",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "A cinematic 3D procedural rose garden that never wilts",
+  "author": "Siddhant",
+  "license": "MIT",
+  "description": "a cute rose garden made by Siddhant",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
