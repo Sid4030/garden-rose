@@ -894,7 +894,119 @@ export function createFountainWaterfall(sharedUniforms, textures, reflectTexture
   mistPoints.frustumCulled = false;
   group.add(mistPoints);
 
-  return { group, mistMat, waterfallMat, reflectConsumers };
+  // Floating GLOWING 3D Flower-Heart Sculptures hovering right above the twin side fountains AND center fountain!
+  const heartGroup = new THREE.Group();
+  const heartRoseGeo = buildRoseHeadGeometry(ROSE_VARIETIES[0], {
+    detail: 'meadow',
+    seed: 1205,
+    openness: 0.96,
+    radius: 0.15,
+  });
+  const heartPinkGeo = buildRoseHeadGeometry(ROSE_VARIETIES[2], {
+    detail: 'meadow',
+    seed: 1209,
+    openness: 0.96,
+    radius: 0.14,
+  });
+
+  const makeHeartGlowMat = (colorHex, glowHex) =>
+    new THREE.ShaderMaterial({
+      uniforms: {
+        ...sharedUniforms,
+        uBase: { value: new THREE.Color(colorHex) },
+        uGlow: { value: new THREE.Color(glowHex) },
+      },
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uBase;
+        uniform vec3 uGlow;
+        uniform float uTime;
+        uniform float uNight;
+        uniform vec3 uThemePrimary;
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        varying vec2 vUv;
+        void main() {
+          vec3 N = normalize(vNormal);
+          if (!gl_FrontFacing) N = -N;
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float fresnel = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), 2.1);
+          float pulse = 0.86 + 0.14 * sin(uTime * 2.2 + vWorldPos.x * 1.4);
+          vec3 col = mix(uBase, mix(uGlow, uThemePrimary, 0.32), 0.35 + 0.45 * fresnel);
+          col *= mix(0.95, 1.18, uNight) * pulse;
+          col += uGlow * (0.38 * (1.0 - vUv.x * 0.5) + fresnel * 0.42) * mix(0.65, 1.0, uNight);
+          gl_FragColor = vec4(clamp(col, 0.0, 1.32), 1.0);
+        }
+      `,
+    });
+
+  const heartMatA = makeHeartGlowMat('#f47ea8', '#ff9ec4');
+  const heartMatB = makeHeartGlowMat('#ffe3f0', '#ffd09c');
+  const heartBeadGeo = new THREE.SphereGeometry(0.028, 8, 6);
+  const heartBeadMat = new THREE.MeshBasicMaterial({ color: '#ffeed6' });
+
+  const buildFloatingFlowerHeart = (center, scaleX, scaleY, count, faceTilt = 0) => {
+    const h = new THREE.Group();
+    h.position.copy(center);
+    h.rotation.y = faceTilt;
+    for (let i = 0; i < count; i++) {
+      const t = (i / count) * TAU;
+      const hx = (16 * Math.pow(Math.sin(t), 3)) / 16 * scaleX;
+      const hy =
+        (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16 * scaleY;
+      const hz = Math.sin(t * 2.0) * 0.06;
+
+      const bloom = new THREE.Mesh(
+        i % 2 === 0 ? heartRoseGeo : heartPinkGeo,
+        i % 2 === 0 ? heartMatA : heartMatB
+      );
+      const s = scaleX > 0.9 ? 1.08 + (i % 3) * 0.14 : 0.72 + (i % 2) * 0.14;
+      bloom.scale.setScalar(s);
+      bloom.position.set(hx, hy, hz);
+      bloom.rotation.set(Math.PI * 0.46, 0, Math.sin(t) * 0.25);
+      h.add(bloom);
+
+      // Tiny warm golden fairy-light pearl between petals
+      if (i % 2 === 0) {
+        const b = new THREE.Mesh(heartBeadGeo, heartBeadMat);
+        b.position.set(hx * 0.94, hy * 0.94, hz + 0.09);
+        h.add(b);
+      }
+    }
+    return h;
+  };
+
+  // Crown Centerpiece Glowing Flower Heart right above the main fountain sanctuary!
+  const centerHeart = buildFloatingFlowerHeart(new THREE.Vector3(0, 3.12, -1.62), 1.12, 1.04, 24, 0);
+  // Twin delicate Glowing Flower Hearts hovering directly above the left & right waterfall fountains!
+  const leftHeart = buildFloatingFlowerHeart(new THREE.Vector3(-3.35, 2.52, -1.65), 0.56, 0.52, 14, 0.45);
+  const rightHeart = buildFloatingFlowerHeart(new THREE.Vector3(3.35, 2.52, -1.65), 0.56, 0.52, 14, -0.45);
+
+  heartGroup.add(centerHeart, leftHeart, rightHeart);
+  group.add(heartGroup);
+
+  function updateHearts(time) {
+    centerHeart.position.y = 3.12 + Math.sin(time * 1.1) * 0.09;
+    centerHeart.rotation.y = Math.sin(time * 0.45) * 0.12;
+    leftHeart.position.y = 2.52 + Math.sin(time * 1.35 + 1.0) * 0.08;
+    leftHeart.rotation.y = 0.45 + Math.sin(time * 0.6) * 0.18;
+    rightHeart.position.y = 2.52 + Math.sin(time * 1.35 + 2.4) * 0.08;
+    rightHeart.rotation.y = -0.45 - Math.sin(time * 0.6) * 0.18;
+  }
+
+  return { group, mistMat, waterfallMat, reflectConsumers, updateHearts };
 }
 
 /**
@@ -1068,6 +1180,104 @@ export function createHeavenlyCelestialSky(sharedUniforms, textures) {
   const auroraMesh = new THREE.Mesh(auroraGeo, auroraMat);
   auroraMesh.position.set(0, 18.5, 0);
   group.add(auroraMesh);
+
+  // 3. WebGL Dreamy Pastel Sky Rainbow / Moonbow Arch sweeping across the heavenly horizon!
+  const rainbowGeo = new THREE.RingGeometry(24.0, 32.5, 112, 6, 0, Math.PI);
+  const rainbowMat = new THREE.ShaderMaterial({
+    uniforms: { ...sharedUniforms },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vLocalPos;
+      void main() {
+        vUv = uv;
+        vLocalPos = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uNight;
+      uniform vec3 uThemePrimary;
+      uniform vec3 uThemeSecondary;
+      varying vec2 vUv;
+      varying vec3 vLocalPos;
+
+      // Smooth cosine spectral rainbow palette (pastel dreamy HSV-like arc!)
+      vec3 spectrumColor(float t) {
+        vec3 c = 0.5 + 0.5 * cos(6.28318 * (t * 0.78 + vec3(0.0, 0.33, 0.67)));
+        return mix(c, vec3(1.0, 0.96, 0.98), 0.24);
+      }
+
+      void main() {
+        float r = length(vLocalPos.xy);
+        float bandT = clamp((r - 24.0) / 8.5, 0.0, 1.0);
+        // Smooth bell curve so rainbow edges dissolve seamlessly into the sky
+        float bandEnv = sin(bandT * 3.14159);
+        bandEnv = pow(max(0.0, bandEnv), 1.65);
+
+        // Fade near the horizon ends so it arches softly into mist
+        float endFade = smoothstep(-1.0, 4.5, vLocalPos.y);
+        float shimmer = 0.88 + 0.12 * sin(uTime * 0.9 + bandT * 10.0 + vLocalPos.x * 0.08);
+
+        vec3 rainbow = spectrumColor(1.0 - bandT);
+        // Slight pearlescent theme harmonization at night (celestial moonbow!)
+        rainbow = mix(rainbow, mix(rainbow, uThemePrimary, 0.28), uNight * 0.45);
+
+        float visibility = mix(0.28, 0.22, uNight) * bandEnv * endFade * shimmer;
+        gl_FragColor = vec4(clamp(rainbow * visibility, 0.0, 0.55), 1.0);
+      }
+    `,
+  });
+  const rainbowMesh = new THREE.Mesh(rainbowGeo, rainbowMat);
+  rainbowMesh.position.set(0, -1.5, -45.0);
+  group.add(rainbowMesh);
+
+  // 4. Subtle Heavenly Diagonal Crepuscular God-Rays streaming from the moon/sky onto the fountain!
+  const raysGroup = new THREE.Group();
+  const rayMat = new THREE.ShaderMaterial({
+    uniforms: { ...sharedUniforms },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uNight;
+      uniform vec3 uThemeSecondary;
+      varying vec2 vUv;
+      void main() {
+        float hFade = sin(vUv.x * 3.14159);
+        hFade = pow(max(0.0, hFade), 2.4);
+        float vFade = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.35, vUv.y);
+        float shimmer = 0.72 + 0.28 * sin(uTime * 0.65 + vUv.x * 8.0);
+        float alpha = hFade * vFade * shimmer * mix(0.065, 0.09, uNight);
+        gl_FragColor = vec4(clamp(mix(vec3(1.0, 0.94, 0.88), uThemeSecondary, 0.45) * alpha, 0.0, 0.22), 1.0);
+      }
+    `,
+  });
+  const rayConfigs = [
+    { x: -3.2, y: 8.5, z: -20.0, w: 4.5, h: 24.0, rz: 0.28 },
+    { x: 1.5, y: 9.2, z: -22.0, w: 6.0, h: 26.0, rz: 0.22 },
+    { x: 5.5, y: 8.8, z: -21.0, w: 4.2, h: 23.0, rz: 0.31 },
+  ];
+  rayConfigs.forEach((rc) => {
+    const rMesh = new THREE.Mesh(new THREE.PlaneGeometry(rc.w, rc.h), rayMat);
+    rMesh.position.set(rc.x, rc.y, rc.z);
+    rMesh.rotation.z = rc.rz;
+    raysGroup.add(rMesh);
+  });
+  group.add(raysGroup);
 
   return { group, moonPos };
 }

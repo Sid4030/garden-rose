@@ -4,240 +4,266 @@ import { WATER_LEVEL } from './waterAndHeaven.js';
 const TAU = Math.PI * 2;
 
 /**
- * Articulated, lifelike 3D Ragdoll / Cream-Pearl Cat that strolls, trots playfully,
- * pauses to gaze at glowing butterflies, and walks right inside the circular crystal fountain pool
- * — triggering REAL expanding water ripples AND upward crystal water splashes on EVERY paw step!
+ * Generates a crisp nearest-neighbor pixel-art face texture (16x16 Minecraft / kawaii 2D style!)
+ * with big glossy dark eyes, white sparkle pixels, rosy blush cheeks, tiny pink nose & cute 'w' mouth.
+ */
+function createKawaiiCatFaceTexture() {
+  const size = 16;
+  const data = new Uint8Array(size * size * 4);
+
+  const setPx = (x, y, hex, a = 255) => {
+    // Flip Y so row 0 is top of face
+    const row = size - 1 - y;
+    const idx = (row * size + x) * 4;
+    const c = parseInt(hex.slice(1), 16);
+    data[idx] = (c >> 16) & 255;
+    data[idx + 1] = (c >> 8) & 255;
+    data[idx + 2] = c & 255;
+    data[idx + 3] = a;
+  };
+
+  // Base creamy-white pixel fur
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const shade = (x + y) % 5 === 0 ? '#f6eee6' : '#fffaf4';
+      setPx(x, y, shade);
+    }
+  }
+
+  // Cute warm-peach forehead tabby/calico patch
+  for (let x = 3; x <= 6; x++) setPx(x, 0, '#e8a888');
+  for (let x = 3; x <= 5; x++) setPx(x, 1, '#e8a888');
+  setPx(4, 2, '#f0ba9c');
+  for (let x = 10; x <= 13; x++) setPx(x, 0, '#c89b84');
+  for (let x = 11; x <= 13; x++) setPx(x, 1, '#c89b84');
+
+  // Big glossy kawaii left eye (cols 3..5, rows 6..9)
+  for (let y = 6; y <= 9; y++) {
+    for (let x = 3; x <= 5; x++) setPx(x, y, '#241822');
+  }
+  setPx(3, 6, '#ffffff'); // primary sparkle catchlight
+  setPx(4, 6, '#fff4fa');
+  setPx(5, 9, '#d8f3ff'); // lower soft reflection
+
+  // Big glossy kawaii right eye (cols 10..12, rows 6..9)
+  for (let y = 6; y <= 9; y++) {
+    for (let x = 10; x <= 12; x++) setPx(x, y, '#241822');
+  }
+  setPx(10, 6, '#ffffff');
+  setPx(11, 6, '#fff4fa');
+  setPx(12, 9, '#d8f3ff');
+
+  // Rosy kawaii pixel blush cheeks
+  for (const bx of [1, 2, 13, 14]) {
+    setPx(bx, 10, '#f8a5bc');
+    setPx(bx, 11, '#f8b9cb');
+  }
+
+  // Tiny pink heart nose + cute ':3' cat mouth
+  setPx(7, 9, '#f2799b');
+  setPx(8, 9, '#f2799b');
+  setPx(7, 11, '#6b474d');
+  setPx(8, 11, '#6b474d');
+  setPx(6, 12, '#6b474d');
+  setPx(9, 12, '#6b474d');
+
+  // Soft forehead whiskers edge pixels
+  setPx(0, 9, '#e6dcd4');
+  setPx(15, 9, '#e6dcd4');
+
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.NearestFilter;
+  tex.magFilter = THREE.NearestFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a crisp pixel-art calico fur patch texture for Minecraft-style voxel cat body!
+ */
+function createPixelFurTexture(baseHex, patchHexA, patchHexB) {
+  const size = 8;
+  const data = new Uint8Array(size * size * 4);
+  const paint = (x, y, hex) => {
+    const idx = (y * size + x) * 4;
+    const c = parseInt(hex.slice(1), 16);
+    data[idx] = (c >> 16) & 255;
+    data[idx + 1] = (c >> 8) & 255;
+    data[idx + 2] = c & 255;
+    data[idx + 3] = 255;
+  };
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      let col = (x * 3 + y * 5) % 7 === 0 ? '#f6eee6' : baseHex;
+      if (x < 3 && y > 4) col = patchHexA;
+      else if (x > 5 && y < 3) col = patchHexB;
+      paint(x, y, col);
+    }
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.NearestFilter;
+  tex.magFilter = THREE.NearestFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Super Cute Minecraft / 2D-Chibi Voxel 3D Cat walking, hopping & splashing
+ * playfully inside the circular crystal fountain pool with REAL expanding ripples & water splashes!
  */
 export function createFountainCat(sharedUniforms, onPawSplash) {
   const root = new THREE.Group();
-
-  // Soft snowy-cream Ragdoll fur + warm peach-caramel points (ears, muzzle tips, socks, tail tip)
-  const creamFurMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#fff9f1'),
-    emissive: new THREE.Color('#ffdccb'),
-    emissiveIntensity: 0.14,
-    roughness: 0.78,
-    metalness: 0.02,
-  });
-
-  const caramelPointMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#d4a787'),
-    emissive: new THREE.Color('#6b4d3b'),
-    emissiveIntensity: 0.08,
-    roughness: 0.82,
-    metalness: 0.02,
-  });
-
-  const innerEarMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#ebb1b8'),
-    roughness: 0.65,
-  });
-
-  const noseMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#e48b99'),
-    roughness: 0.38,
-  });
-
-  const eyeMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#74b9d6'),
-    emissive: new THREE.Color('#4ca8cc'),
-    emissiveIntensity: 0.45,
-    roughness: 0.12,
-    metalness: 0.15,
-  });
-
-  const pupilMat = new THREE.MeshBasicMaterial({ color: '#0c0d12' });
-  const catchlightMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-
-  const collarMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#d97896'),
-    roughness: 0.45,
-    metalness: 0.18,
-  });
-  const bellMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#f4cf8e'),
-    emissive: new THREE.Color('#ffbe64'),
-    emissiveIntensity: 0.2,
-    roughness: 0.22,
-    metalness: 0.85,
-  });
-
-  // ---- BodyRig (centered around shoulder/hip height ~0.27m above water surface) ----
   const bodyRig = new THREE.Group();
   root.add(bodyRig);
 
-  // Sculpted supple torso (chest + tapered waist + rounded haunches)
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.28, 10, 16), creamFurMat);
-  torso.rotation.x = Math.PI * 0.5;
-  torso.position.set(0, 0.27, 0);
-  torso.scale.set(0.92, 1.0, 0.86);
-  torso.castShadow = true;
-  torso.receiveShadow = true;
-  bodyRig.add(torso);
+  const faceTex = createKawaiiCatFaceTexture();
+  const furTex = createPixelFurTexture('#fffaf4', '#f0b290', '#caa08a');
 
-  const chestRuff = new THREE.Mesh(new THREE.SphereGeometry(0.112, 14, 12), creamFurMat);
-  chestRuff.position.set(0, 0.275, 0.145);
-  chestRuff.scale.set(0.95, 1.02, 0.92);
-  chestRuff.castShadow = true;
-  bodyRig.add(chestRuff);
+  const furMat = new THREE.MeshStandardMaterial({
+    map: furTex,
+    emissive: new THREE.Color('#ffd8cc'),
+    emissiveIntensity: 0.16,
+    roughness: 0.85,
+  });
+  const whiteMat = new THREE.MeshStandardMaterial({
+    color: '#fffaf4',
+    emissive: new THREE.Color('#ffe2d6'),
+    emissiveIntensity: 0.16,
+    roughness: 0.85,
+  });
+  const patchMat = new THREE.MeshStandardMaterial({
+    color: '#ecad8c',
+    emissive: new THREE.Color('#8c5e48'),
+    emissiveIntensity: 0.1,
+    roughness: 0.85,
+  });
+  const pinkMat = new THREE.MeshStandardMaterial({
+    color: '#f8a5bc',
+    emissive: new THREE.Color('#f48ca8'),
+    emissiveIntensity: 0.18,
+    roughness: 0.65,
+  });
+  const collarMat = new THREE.MeshStandardMaterial({
+    color: '#eb6c94',
+    emissive: new THREE.Color('#d85882'),
+    emissiveIntensity: 0.22,
+    roughness: 0.5,
+  });
+  const bellMat = new THREE.MeshStandardMaterial({
+    color: '#ffe082',
+    emissive: new THREE.Color('#ffca4a'),
+    emissiveIntensity: 0.35,
+    roughness: 0.25,
+    metalness: 0.6,
+  });
+  const faceMat = new THREE.MeshStandardMaterial({
+    map: faceTex,
+    emissive: new THREE.Color('#ffe6dc'),
+    emissiveIntensity: 0.18,
+    roughness: 0.8,
+  });
 
-  const haunch = new THREE.Mesh(new THREE.SphereGeometry(0.118, 14, 12), creamFurMat);
-  haunch.position.set(0, 0.265, -0.14);
-  haunch.scale.set(0.96, 0.96, 1.05);
-  haunch.castShadow = true;
-  bodyRig.add(haunch);
+  // ---- Chunky Adorable Minecraft Chibi Body ----
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.42), furMat);
+  body.position.set(0, 0.25, 0);
+  body.castShadow = true;
+  body.receiveShadow = true;
+  bodyRig.add(body);
 
-  // Neck + dainty rose-gold bell collar
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.088, 0.13, 12), creamFurMat);
-  neck.position.set(0, 0.365, 0.19);
-  neck.rotation.x = 0.28;
-  neck.castShadow = true;
-  bodyRig.add(neck);
-
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.012, 8, 20), collarMat);
-  collar.position.set(0, 0.34, 0.19);
-  collar.rotation.x = Math.PI * 0.5 + 0.32;
+  // Cute chunky pixel collar + tiny golden bell cube
+  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.295, 0.045, 0.07), collarMat);
+  collar.position.set(0, 0.27, 0.195);
   bodyRig.add(collar);
 
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), bellMat);
-  bell.position.set(0, 0.302, 0.265);
+  const bell = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.048), bellMat);
+  bell.position.set(0, 0.225, 0.235);
   bodyRig.add(bell);
 
-  // ---- Sculpted Head Group (rotates to look curiously at Vrinda / butterflies!) ----
+  // ---- Oversized Chibi Square Minecraft Head with Kawaii Pixel Face ----
   const headGroup = new THREE.Group();
-  headGroup.position.set(0, 0.435, 0.235);
+  headGroup.position.set(0, 0.38, 0.24);
   bodyRig.add(headGroup);
 
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.102, 16, 14), creamFurMat);
-  skull.scale.set(1.06, 0.92, 1.02);
-  skull.castShadow = true;
-  headGroup.add(skull);
+  const headMaterials = [
+    whiteMat, // +X
+    whiteMat, // -X
+    whiteMat, // +Y
+    whiteMat, // -Y
+    faceMat,  // +Z (front kawaii face!)
+    patchMat, // -Z (back of head)
+  ];
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.26), headMaterials);
+  head.position.set(0, 0.04, 0.04);
+  head.castShadow = true;
+  headGroup.add(head);
 
-  // Fluffy cheek ruffs
+  // Cute blocky Minecraft ears with blush pink inner pixels!
   for (const side of [-1, 1]) {
-    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), creamFurMat);
-    cheek.position.set(side * 0.072, -0.018, 0.028);
-    cheek.scale.set(1.1, 0.85, 0.85);
-    headGroup.add(cheek);
+    const ear = new THREE.Mesh(
+      new THREE.BoxGeometry(0.085, 0.095, 0.06),
+      side > 0 ? patchMat : whiteMat
+    );
+    ear.position.set(side * 0.105, 0.205, 0.02);
+    ear.castShadow = true;
+    headGroup.add(ear);
+
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.055, 0.014), pinkMat);
+    inner.position.set(side * 0.105, 0.198, 0.049);
+    headGroup.add(inner);
   }
 
-  // Soft Ragdoll muzzle mask + pink nose
-  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), caramelPointMat);
-  muzzle.position.set(0, -0.024, 0.088);
-  muzzle.scale.set(1.12, 0.78, 0.78);
-  headGroup.add(muzzle);
-
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), noseMat);
-  nose.position.set(0, -0.008, 0.123);
-  nose.scale.set(1.2, 0.85, 0.75);
-  headGroup.add(nose);
-
-  // Pointed Ragdoll ears (caramel outer + blush pink inner)
-  for (const side of [-1, 1]) {
-    const earOuter = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.095, 10), caramelPointMat);
-    earOuter.position.set(side * 0.068, 0.088, 0.008);
-    earOuter.rotation.z = side * -0.28;
-    earOuter.rotation.x = 0.12;
-    earOuter.castShadow = true;
-    headGroup.add(earOuter);
-
-    const earInner = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.062, 8), innerEarMat);
-    earInner.position.set(side * 0.066, 0.082, 0.026);
-    earInner.rotation.z = side * -0.28;
-    earInner.rotation.x = 0.16;
-    headGroup.add(earInner);
-  }
-
-  // Expressive glowing sky-blue Ragdoll eyes + slit pupils + catchlights
-  for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.021, 12, 10), eyeMat);
-    eye.position.set(side * 0.042, 0.014, 0.086);
-    eye.scale.set(1.0, 0.96, 0.65);
-    headGroup.add(eye);
-
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 8), pupilMat);
-    pupil.position.set(side * 0.042, 0.014, 0.098);
-    pupil.scale.set(0.65, 1.0, 0.35);
-    headGroup.add(pupil);
-
-    const spark = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 6, 6), catchlightMat);
-    spark.position.set(side * 0.048, 0.021, 0.104);
-    headGroup.add(spark);
-  }
-
-  // Delicate whiskers
-  const whiskerMat = new THREE.MeshBasicMaterial({ color: '#fff8f0', transparent: true, opacity: 0.72 });
-  for (const side of [-1, 1]) {
-    for (const tilt of [-0.14, 0, 0.14]) {
-      const wGeo = new THREE.CylinderGeometry(0.0012, 0.0005, 0.1, 4);
-      wGeo.rotateZ(Math.PI * 0.5);
-      const w = new THREE.Mesh(wGeo, whiskerMat);
-      w.position.set(side * 0.082, -0.022 + tilt * 0.04, 0.092);
-      w.rotation.z = side * tilt;
-      w.rotation.y = side * -0.18;
-      headGroup.add(w);
-    }
-  }
-
-  // ---- Articulated 4-Leg Quadruped Gait Rig ----
+  // ---- Stubby Bouncy Minecraft Voxel Legs with Pink Toe Beans ----
   const legs = [];
   const legSpecs = [
-    { name: 'FL', x: 0.068, z: 0.155, phase: 0.0 },
-    { name: 'FR', x: -0.068, z: 0.155, phase: Math.PI },
-    { name: 'BL', x: 0.072, z: -0.145, phase: Math.PI + 0.35 },
-    { name: 'BR', x: -0.072, z: -0.145, phase: 0.35 },
+    { x: 0.09, z: 0.14, phase: 0.0 },
+    { x: -0.09, z: 0.14, phase: Math.PI },
+    { x: 0.09, z: -0.14, phase: Math.PI },
+    { x: -0.09, z: -0.14, phase: 0.0 },
   ];
 
   legSpecs.forEach((spec) => {
-    const hip = new THREE.Group();
-    hip.position.set(spec.x, 0.24, spec.z);
-    bodyRig.add(hip);
+    const pivot = new THREE.Group();
+    pivot.position.set(spec.x, 0.17, spec.z);
+    bodyRig.add(pivot);
 
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.095, 6, 10), creamFurMat);
-    upper.position.y = -0.055;
-    upper.castShadow = true;
-    hip.add(upper);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.17, 0.082), whiteMat);
+    leg.position.set(0, -0.085, 0);
+    leg.castShadow = true;
+    pivot.add(leg);
 
-    const knee = new THREE.Group();
-    knee.position.set(0, -0.115, 0);
-    hip.add(knee);
+    const sock = new THREE.Mesh(new THREE.BoxGeometry(0.086, 0.045, 0.086), patchMat);
+    sock.position.set(0, -0.148, 0);
+    pivot.add(sock);
 
-    const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 0.09, 6, 10), caramelPointMat);
-    lower.position.y = -0.052;
-    lower.castShadow = true;
-    knee.add(lower);
-
-    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.031, 10, 8), creamFurMat);
-    paw.scale.set(0.95, 0.58, 1.25);
-    paw.position.set(0, -0.105, 0.015);
-    knee.add(paw);
-
-    legs.push({ hip, knee, paw, phase: spec.phase, wasDown: true });
+    legs.push({ pivot, phase: spec.phase, wasDown: true });
   });
 
-  // ---- Graceful 5-Segment Swishing Fluffy Tail ----
+  // ---- Adorable Blocky Wagging 3-Segment Tail ----
   const tailSegments = [];
-  let parentTail = bodyRig;
-  for (let s = 0; s < 5; s++) {
-    const segGroup = new THREE.Group();
-    if (s === 0) {
-      segGroup.position.set(0, 0.31, -0.235);
-      segGroup.rotation.x = -0.58;
+  let tailParent = bodyRig;
+  for (let i = 0; i < 3; i++) {
+    const tg = new THREE.Group();
+    if (i === 0) {
+      tg.position.set(0, 0.28, -0.21);
+      tg.rotation.x = -0.68;
     } else {
-      segGroup.position.set(0, 0.092, 0);
+      tg.position.set(0, 0.11, 0);
     }
-    const r0 = 0.036 - s * 0.004;
-    const mat = s >= 3 ? caramelPointMat : creamFurMat;
-    const segMesh = new THREE.Mesh(new THREE.CapsuleGeometry(r0, 0.072, 6, 10), mat);
-    segMesh.position.y = 0.044;
-    segMesh.castShadow = true;
-    segGroup.add(segMesh);
-    parentTail.add(segGroup);
-    tailSegments.push(segGroup);
-    parentTail = segGroup;
+    const seg = new THREE.Mesh(
+      new THREE.BoxGeometry(0.068, 0.125, 0.068),
+      i === 2 ? patchMat : whiteMat
+    );
+    seg.position.set(0, 0.055, 0);
+    seg.castShadow = true;
+    tg.add(seg);
+    tailParent.add(tg);
+    tailSegments.push(tg);
+    tailParent = tg;
   }
 
-  // ---- Realistic Water-Splash Droplet Burst System (attached in world space!) ----
+  // ---- Realistic Water-Splash Droplet Burst System (world space) ----
   const splashMax = 140;
   const sPos = new Float32Array(splashMax * 3);
   const sVel = new Float32Array(splashMax * 3);
@@ -266,7 +292,7 @@ export function createFountainCat(sharedUniforms, onPawSplash) {
       void main() {
         vLife = aLife;
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = clamp((14.0 * aLife) * uPixelRatio / max(1.0, -mv.z), 1.5, 14.0);
+        gl_PointSize = clamp((13.0 * aLife) * uPixelRatio / max(1.2, -mv.z), 1.5, 13.0);
         gl_Position = projectionMatrix * mv;
       }
     `,
@@ -279,7 +305,7 @@ export function createFountainCat(sharedUniforms, onPawSplash) {
         float d = length(c);
         if (d > 0.5) discard;
         float drop = exp(-d * d * 16.0);
-        vec3 col = mix(vec3(0.92, 0.97, 1.0), uThemeSecondary, 0.25);
+        vec3 col = mix(vec3(0.92, 0.97, 1.0), uThemeSecondary, 0.22);
         gl_FragColor = vec4(col, drop * vLife * 0.85);
       }
     `,
@@ -290,7 +316,7 @@ export function createFountainCat(sharedUniforms, onPawSplash) {
 
   const tmpPawWorld = new THREE.Vector3();
   function emitSplashAt(worldPt, intensity = 1.0) {
-    const count = Math.round(10 * intensity);
+    const count = Math.round(11 * intensity);
     for (let i = 0; i < count; i++) {
       const k = splashCursor;
       splashCursor = (splashCursor + 1) % splashMax;
@@ -307,85 +333,77 @@ export function createFountainCat(sharedUniforms, onPawSplash) {
     }
   }
 
-  // ---- Cat Circular Fountain Walk & Playful Trot Choreography ----
-  let orbitAngle = 0.62; // Start prominently on front-right inside the fountain pool!
+  // ---- Cute Bouncy Walk / Hop Choreography strictly inside the Fountain Pool Circle ----
+  let orbitAngle = 0.68;
   let catTime = 0;
   let lastWakeTime = 0;
 
   function update(dt, elapsed) {
     catTime += dt;
 
-    // Gentle speed rhythm: playful trot across shallow water -> slow stroll -> brief curious pause
-    const speedCycle = Math.sin(catTime * 0.34);
-    const isPausing = speedCycle < -0.68;
-    const isTrotting = speedCycle > 0.38;
-    const angularSpeed = isPausing ? 0.0 : isTrotting ? 0.25 : 0.145;
+    const speedCycle = Math.sin(catTime * 0.36);
+    const isPausing = speedCycle < -0.66;
+    const isTrotting = speedCycle > 0.34;
+    const angularSpeed = isPausing ? 0.0 : isTrotting ? 0.25 : 0.15;
 
     orbitAngle += angularSpeed * dt;
 
-    // Smooth figure-curve strictly INSIDE the crystal pool ring (r between 2.85 and 4.05m),
-    // curving gracefully in front of the sanctuary island & around the stepping stones!
-    const radius = 3.22 + Math.sin(orbitAngle * 2.0) * 0.42;
+    const radius = 3.24 + Math.sin(orbitAngle * 2.0) * 0.38;
     const x = Math.cos(orbitAngle) * radius;
     const z = Math.sin(orbitAngle) * radius;
 
     const nextA = orbitAngle + 0.05;
-    const nextR = 3.22 + Math.sin(nextA * 2.0) * 0.42;
+    const nextR = 3.24 + Math.sin(nextA * 2.0) * 0.38;
     const nx = Math.cos(nextA) * nextR;
     const nz = Math.sin(nextA) * nextR;
 
-    root.position.set(x, WATER_LEVEL + 0.015, z);
-    root.lookAt(nx, WATER_LEVEL + 0.015, nz);
+    root.position.set(x, WATER_LEVEL + 0.018, z);
+    root.lookAt(nx, WATER_LEVEL + 0.018, nz);
 
-    // Subtle body bob & supple head gaze toward butterflies/sky during pauses
-    const gaitFreq = isTrotting ? 9.5 : 5.8;
-    const gaitAmp = isPausing ? 0.08 : isTrotting ? 0.56 : 0.36;
+    const gaitFreq = isTrotting ? 10.5 : 6.5;
+    const swingAmp = isPausing ? 0.0 : isTrotting ? 0.58 : 0.38;
 
+    // Adorable bouncy Minecraft chibi hop while walking/trotting!
     bodyRig.position.y = isPausing
-      ? -0.02 + Math.sin(catTime * 2.2) * 0.008
-      : Math.abs(Math.sin(catTime * gaitFreq)) * 0.022;
+      ? Math.sin(catTime * 2.8) * 0.01
+      : Math.abs(Math.sin(catTime * gaitFreq)) * (isTrotting ? 0.055 : 0.032);
+    bodyRig.rotation.z = isPausing ? 0.0 : Math.sin(catTime * gaitFreq) * 0.045;
 
+    // Curious tilted chibi head gaze!
     headGroup.rotation.y = isPausing
-      ? Math.sin(catTime * 1.4) * 0.48
-      : Math.sin(catTime * 0.9) * 0.16;
-    headGroup.rotation.x = isPausing ? -0.18 + Math.sin(catTime * 2.1) * 0.06 : 0.06;
+      ? Math.sin(catTime * 1.45) * 0.45
+      : Math.sin(catTime * 0.9) * 0.14;
+    headGroup.rotation.z = isPausing ? Math.sin(catTime * 1.1) * 0.14 : Math.sin(catTime * 1.4) * 0.05;
 
-    // Update 4 articulated legs & trigger REAL water splashes on paw touchdown!
     for (const leg of legs) {
       const wave = Math.sin(catTime * gaitFreq + leg.phase);
-      const lift = Math.max(0, wave);
+      leg.pivot.rotation.x = wave * swingAmp;
 
-      leg.hip.rotation.x = wave * gaitAmp * 0.95;
-      leg.knee.rotation.x = isPausing ? 0.08 : -lift * gaitAmp * 0.72;
-
-      const isDown = wave < -0.2;
+      const isDown = wave < -0.25;
       if (isDown && !leg.wasDown && !isPausing) {
-        leg.paw.getWorldPosition(tmpPawWorld);
-        emitSplashAt(tmpPawWorld, isTrotting ? 1.15 : 0.85);
-        if (onPawSplash) {
-          onPawSplash(tmpPawWorld.x, tmpPawWorld.z, elapsed);
-        }
+        leg.pivot.getWorldPosition(tmpPawWorld);
+        emitSplashAt(tmpPawWorld, isTrotting ? 1.18 : 0.85);
+        if (onPawSplash) onPawSplash(tmpPawWorld.x, tmpPawWorld.z, elapsed);
       }
       leg.wasDown = isDown;
     }
 
-    // Subtle continuous wake ripple behind the cat as she trots through shallow water
-    if (!isPausing && elapsed - lastWakeTime > (isTrotting ? 0.42 : 0.72)) {
+    if (!isPausing && elapsed - lastWakeTime > (isTrotting ? 0.4 : 0.68)) {
       lastWakeTime = elapsed;
       if (onPawSplash) onPawSplash(x, z, elapsed);
     }
 
-    // Graceful S-wave tail swish
+    // Happy wagging blocky tail!
     for (let s = 0; s < tailSegments.length; s++) {
-      const swish = Math.sin(catTime * (isTrotting ? 4.4 : 2.6) - s * 0.55);
-      tailSegments[s].rotation.z = swish * (0.14 + s * 0.04);
-      tailSegments[s].rotation.x = s === 0 ? -0.58 + (isTrotting ? 0.16 : 0.0) : 0.12 + swish * 0.05;
+      const wag = Math.sin(catTime * (isTrotting ? 6.2 : 3.8) - s * 0.6);
+      tailSegments[s].rotation.z = wag * (0.2 + s * 0.06);
+      tailSegments[s].rotation.x = s === 0 ? -0.68 : 0.15;
     }
 
-    // Update ballistic water-splash droplets (gravity arc back into the pond!)
+    // Update ballistic water-splash droplets falling cleanly back into the pond!
     for (let i = 0; i < splashMax; i++) {
       if (sLife[i] <= 0) continue;
-      sLife[i] = Math.max(0, sLife[i] - dt * 1.15);
+      sLife[i] = Math.max(0, sLife[i] - dt * 1.18);
       sVel[i * 3 + 1] -= dt * 4.2;
       sPos[i * 3] += sVel[i * 3] * dt;
       sPos[i * 3 + 1] += sVel[i * 3 + 1] * dt;

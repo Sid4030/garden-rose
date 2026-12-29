@@ -894,6 +894,7 @@ function animate(timestamp) {
     atmosphere.updateDrifters(ambientClock);
     updateBursts(dt);
     fountainCat.update(dt, ambientClock);
+    fountainWaterfall.updateHearts(ambientClock);
 
     if (hasEntered) {
       storyTime += dt;
