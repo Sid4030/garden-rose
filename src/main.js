@@ -88,7 +88,7 @@ const SWEET_QUOTES = [
   'Even on ordinary Tuesdays, your smile somehow feels like the good part of the story.',
   'A real bouquet forgets in a week — this little fountain garden remembers you forever.',
   'I couldn’t decide between roses, peonies, poppies, or sunflowers… so I planted them all.',
-  'Kuch dosti waqt se nahi, dil se banti hai — aur Tahreem aur Roma hamesha tumhare saath hain, Vrinda.',
+  'East ho ya west Tahreem is best.',
   {
     text: 'hieieiheiheihiehieiheihieiheiheihiehieihe',
     memeImg: './hee-hee-meme.jpg',
