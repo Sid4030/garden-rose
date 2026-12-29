@@ -89,6 +89,11 @@ const SWEET_QUOTES = [
   'A real bouquet forgets in a week — this little fountain garden remembers you forever.',
   'I couldn’t decide between roses, peonies, poppies, or sunflowers… so I planted them all.',
   'Kuch dosti waqt se nahi, dil se banti hai — aur Tahreem aur Roma hamesha tumhare saath hain, Vrinda.',
+  {
+    text: 'hieieiheiheihiehieiheihieiheiheihiehieihe',
+    memeImg: './hee-hee-meme.jpg',
+    memeAlt: 'Playful HEE-HEE cartoon pop-star sticker for Vrinda',
+  },
   'You deserve quiet nights, warm laughter, and soft things that never fade.',
   'Every time the water ripples, think of it as a tiny reminder that you’re appreciated.',
   'Between the moonlight and the sunflowers, you’ve always had a little bit of both.',
@@ -625,31 +630,46 @@ canvas.addEventListener('pointerup', (e) => {
 const poetryStage = document.getElementById('poetry-stage');
 const verseOverline = document.getElementById('verse-overline');
 const verseHeading = document.getElementById('verse-heading');
+const verseMeme = document.getElementById('verse-meme');
 const verseBody = document.getElementById('verse-body');
 const codeContentEl = document.getElementById('code-content');
 let lastQuoteIdx = -1;
 let snippetIdx = 0;
 
+function applyQuote(quoteItem) {
+  const isObj = typeof quoteItem === 'object' && quoteItem !== null;
+  const text = isObj ? quoteItem.text : quoteItem;
+  verseOverline.textContent = `FOR ${recipientName.toUpperCase()}`;
+  verseHeading.textContent = `“${text}”`;
+  verseHeading.classList.toggle('is-meme', Boolean(isObj && quoteItem.memeImg));
+  if (verseMeme) {
+    if (isObj && quoteItem.memeImg) {
+      verseMeme.src = quoteItem.memeImg;
+      verseMeme.alt = quoteItem.memeAlt || 'Meme sticker';
+      verseMeme.classList.remove('is-hidden');
+    } else {
+      verseMeme.classList.add('is-hidden');
+    }
+  }
+  verseBody.textContent = 'Tap the water for ripples · tap any bloom for butterflies.';
+}
+
 function showRandomQuote(immediate = false) {
   let idx = Math.floor(Math.random() * SWEET_QUOTES.length);
   if (idx === lastQuoteIdx) idx = (idx + 1) % SWEET_QUOTES.length;
   lastQuoteIdx = idx;
-  const text = `“${SWEET_QUOTES[idx]}”`;
+  const quoteItem = SWEET_QUOTES[idx];
   codeContentEl.textContent = SHADER_SNIPPETS[snippetIdx % SHADER_SNIPPETS.length];
   snippetIdx++;
 
   if (immediate || prefersReducedMotion) {
-    verseOverline.textContent = `FOR ${recipientName.toUpperCase()}`;
-    verseHeading.textContent = text;
-    verseBody.textContent = 'Tap the water for ripples · tap any bloom for butterflies.';
+    applyQuote(quoteItem);
     return;
   }
 
   poetryStage.classList.add('is-fading');
   window.setTimeout(() => {
-    verseOverline.textContent = `FOR ${recipientName.toUpperCase()}`;
-    verseHeading.textContent = text;
-    verseBody.textContent = 'Tap the water for ripples · tap any bloom for butterflies.';
+    applyQuote(quoteItem);
     poetryStage.classList.remove('is-fading');
   }, 320);
 }

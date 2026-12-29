@@ -587,6 +587,33 @@ textarea:focus-visible {
   line-height: 1.12;
   color: #fffdf9;
   text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.verse-heading.is-meme {
+  font-size: clamp(0.86rem, 0.65rem + 1.1vw, 1.48rem);
+  letter-spacing: 0.015em;
+  max-width: 96vw;
+  margin-inline: auto;
+}
+
+.verse-meme {
+  display: block;
+  width: clamp(82px, 16vw, 114px);
+  height: clamp(82px, 16vw, 114px);
+  object-fit: cover;
+  margin: 0.45rem auto 0.55rem;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 245, 238, 0.85);
+  box-shadow:
+    0 8px 26px rgba(6, 3, 14, 0.55),
+    0 0 18px var(--theme-glow);
+  transform: rotate(-3deg);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.verse-meme.is-hidden {
+  display: none;
 }
 
 .verse-body {
