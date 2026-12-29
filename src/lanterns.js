@@ -156,7 +156,7 @@ export function createStorybookLanternsAndGroundHeart(sharedUniforms, textures) 
     }
   }
 
-  // ---- 2. Grounded Warm Mossy Stone Path/Poolside Garden Lanterns (echoing ref2.mp4!) ----
+  // ---- 2. Grounded Warm Mossy Stone Path/Poolside Garden Lanterns ----
   const stoneMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#8e847b'),
     normalMap: textures.stoneNormalMap || null,
