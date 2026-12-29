@@ -238,8 +238,22 @@ scene.add(createCelestialRoseArchway(sharedUniforms, textures).group);
 const asciiSpiritFlowers = createAsciiSpiritFlowers(sharedUniforms);
 scene.add(asciiSpiritFlowers.group);
 
-// Three Cute Voxel Cats: 1 calico strolling calmly + 2 playful cats jumping toward the waterfalls!
+// Five Cute Voxel Cats: 1 calico strolling + 2 jumping toward waterfalls + 2 cozy cats sitting on the fountains!
 const onCatSplash = (wx, wz, t) => reflectionPool.triggerWaterRipple(wx, wz, t);
+
+function fountainRimPerch(side, localAng = side * -0.68) {
+  const baseX = side * 3.35;
+  const baseZ = -1.65;
+  const fRotY = side * -0.58;
+  const fScale = 1.2;
+  const lx = Math.sin(localAng) * 0.72 * fScale;
+  const lz = Math.cos(localAng) * 0.72 * fScale;
+  return {
+    x: baseX + lx * Math.cos(fRotY) + lz * Math.sin(fRotY),
+    y: 0.02 + 0.96 * fScale,
+    z: baseZ - lx * Math.sin(fRotY) + lz * Math.cos(fRotY),
+  };
+}
 
 const fountainCat = createFountainCat(sharedUniforms, onCatSplash, {
   baseColor: '#fffaf4',
@@ -267,8 +281,30 @@ const catGinger = createFountainCat(sharedUniforms, onCatSplash, {
   behavior: 'jumpWaterfall',
   targetWaterfallSide: 1,
 });
+const catSitLeft = createFountainCat(sharedUniforms, onCatSplash, {
+  baseColor: '#f6fffb',
+  patchColor: '#98d6c4',
+  patchColorB: '#7bbab0',
+  collarColor: '#ff9ec0',
+  orbitOffset: 0.9,
+  behavior: 'sitFountain',
+  seatPos: fountainRimPerch(-1),
+  seatLookAt: { x: 0.35, z: 3.9 },
+  catScale: 0.88,
+});
+const catSitRight = createFountainCat(sharedUniforms, onCatSplash, {
+  baseColor: '#fff7f3',
+  patchColor: '#f4a9ba',
+  patchColorB: '#d9957d',
+  collarColor: '#ffd478',
+  orbitOffset: 2.3,
+  behavior: 'sitFountain',
+  seatPos: fountainRimPerch(1),
+  seatLookAt: { x: -0.35, z: 3.9 },
+  catScale: 0.88,
+});
 
-const allCats = [fountainCat, catLavender, catGinger];
+const allCats = [fountainCat, catLavender, catGinger, catSitLeft, catSitRight];
 for (const c of allCats) {
   scene.add(c.group);
   scene.add(c.splashPoints);
@@ -722,6 +758,22 @@ document.getElementById('bloom-btn').addEventListener('click', () => {
   triggerOneShotBloom();
   spawnSparkleBurst(new THREE.Vector3(0, 1.5, 0), `#${sharedUniforms.uThemeSecondary.value.getHexString()}`, 26);
 });
+
+// Mobile bottom-dock swipe cue (hides gently once the user scrolls to reveal more options)
+const dockScrollEl = document.getElementById('dock-scroll');
+const dockSwipeHint = document.getElementById('dock-swipe-hint');
+if (dockScrollEl && dockSwipeHint) {
+  const updateDockSwipeState = () => {
+    const canScroll = dockScrollEl.scrollWidth - dockScrollEl.clientWidth > 12;
+    const atEnd = dockScrollEl.scrollLeft + dockScrollEl.clientWidth >= dockScrollEl.scrollWidth - 10;
+    const hasSwiped = dockScrollEl.scrollLeft > 14;
+    dockScrollEl.classList.toggle('has-more-right', canScroll && !atEnd);
+    dockSwipeHint.classList.toggle('is-hidden', !canScroll || hasSwiped || atEnd);
+  };
+  dockScrollEl.addEventListener('scroll', updateDockSwipeState, { passive: true });
+  window.addEventListener('resize', updateDockSwipeState, { passive: true });
+  window.setTimeout(updateDockSwipeState, 300);
+}
 
 // Replay Cinematic Flight + Opening Bloom
 document.getElementById('replay-btn').addEventListener('click', () => {

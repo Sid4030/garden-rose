@@ -732,6 +732,7 @@ textarea:focus-visible {
 
 /* ---------- Single Airy Bottom Editorial Dock ---------- */
 .bottom-dock {
+  position: relative;
   pointer-events: auto;
   padding:
     0.45rem
@@ -739,6 +740,21 @@ textarea:focus-visible {
     calc(env(safe-area-inset-bottom) + clamp(0.65rem, 1.8dvh, 1.1rem))
     calc(env(safe-area-inset-left) + clamp(1rem, 3vw, 2.2rem));
   border-top: 1px solid rgba(250, 245, 239, 0.14);
+}
+
+.dock-swipe-hint {
+  display: none;
+}
+
+@keyframes swipeNudge {
+  0%, 100% {
+    transform: translateX(0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateX(4px);
+    opacity: 1;
+  }
 }
 
 .dock-scroll {
@@ -1038,9 +1054,48 @@ textarea:focus-visible {
     padding-inline: calc(env(safe-area-inset-left) + 1rem);
   }
 
+  .dock-swipe-hint {
+    position: absolute;
+    right: calc(env(safe-area-inset-right) + 1rem);
+    bottom: calc(100% + 0.42rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    background: rgba(12, 8, 20, 0.66);
+    border: 1px solid rgba(250, 245, 239, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-secondary);
+    pointer-events: none;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .dock-swipe-hint .swipe-arrow {
+    display: inline-block;
+    animation: swipeNudge 1.5s ease-in-out infinite;
+  }
+
+  .dock-swipe-hint.is-hidden {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+
   .dock-scroll {
     justify-content: flex-start;
     gap: 0.9rem;
+    padding-inline-end: 1.5rem;
+  }
+
+  .dock-scroll.has-more-right {
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
   }
 
   /* Sleek mobile bottom-sheet placement for Rose Cultivar Plate & Shader Note */

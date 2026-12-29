@@ -121,11 +121,15 @@ export function createFountainCat(sharedUniforms, onPawSplash, options = {}) {
     collarColor = '#eb6c94',
     orbitOffset = 0.68,
     orbitDir = 1,
-    behavior = 'stroll', // 'stroll' | 'jumpWaterfall'
+    behavior = 'stroll', // 'stroll' | 'jumpWaterfall' | 'sitFountain'
     targetWaterfallSide = 1,
+    seatPos = null,
+    seatLookAt = null,
+    catScale = 1.0,
   } = options;
 
   const root = new THREE.Group();
+  root.scale.setScalar(catScale);
   const bodyRig = new THREE.Group();
   root.add(bodyRig);
 
@@ -353,7 +357,38 @@ export function createFountainCat(sharedUniforms, onPawSplash, options = {}) {
   function update(dt, elapsed) {
     catTime += dt;
 
-    if (behavior === 'jumpWaterfall') {
+    if (behavior === 'sitFountain' && seatPos) {
+      // Cozy seated posture perched right on the alabaster fountain bowl rim!
+      const breath = Math.sin(catTime * 1.9 + orbitOffset) * 0.008;
+      root.position.set(seatPos.x, seatPos.y, seatPos.z);
+      if (seatLookAt) {
+        root.lookAt(seatLookAt.x, seatPos.y, seatLookAt.z);
+      }
+
+      bodyRig.position.y = -0.045 + breath;
+      bodyRig.rotation.x = -0.34;
+      bodyRig.rotation.z = Math.sin(catTime * 0.7 + orbitOffset) * 0.015;
+
+      headGroup.rotation.x = 0.31;
+      headGroup.rotation.y = Math.sin(catTime * 0.85 + orbitOffset * 1.7) * 0.28;
+      headGroup.rotation.z = Math.sin(catTime * 0.6 + orbitOffset) * 0.06;
+
+      // Front legs planted straight down on the rim; hind legs tucked warmly forward!
+      legs.forEach((leg, idx) => {
+        if (idx < 2) {
+          leg.pivot.position.y = 0.17;
+          leg.pivot.rotation.x = 0.34;
+        } else {
+          leg.pivot.position.y = 0.125;
+          leg.pivot.rotation.x = -1.28;
+        }
+      });
+
+      for (let s = 0; s < tailSegments.length; s++) {
+        tailSegments[s].rotation.x = s === 0 ? -1.05 : 0.16;
+        tailSegments[s].rotation.z = Math.sin(catTime * 1.9 - s * 0.55 + orbitOffset) * (0.14 + s * 0.05);
+      }
+    } else if (behavior === 'jumpWaterfall') {
       // Adorable repeating playful loop: crouch & aim -> leap gracefully toward the waterfall splash zone -> splash landing!
       const cycle = (catTime * 0.34 + orbitOffset * 0.25) % 1.0;
       const startX = targetWaterfallSide * 2.55;
