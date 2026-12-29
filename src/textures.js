@@ -197,6 +197,89 @@ export function createProceduralTextures() {
   moonAlbedoMap.wrapT = THREE.RepeatWrapping;
   moonAlbedoMap.needsUpdate = true;
 
+  // 6. Seamless Rich Realistic Garden Soil, Moss Cushions, Pebbles & Clover Albedo + Normal + Roughness
+  const gSize = 512;
+  const gColorData = new Uint8Array(gSize * gSize * 4);
+  const gRoughData = new Uint8Array(gSize * gSize * 4);
+
+  const groundHeightAt = (u, v) => {
+    const macroMoss = tileableFBM(u, v, 6, 4, 521);
+    const fineSoil = tileableFBM(u, v, 24, 3, 613);
+    const grit = tileableFBM(u, v, 48, 2, 709);
+    // Scattered subtle rounded river pebbles embedded in damp loam
+    const px = ((u * 8) % 1) - 0.5;
+    const py = ((v * 8) % 1) - 0.5;
+    const cellSeed = hash2(Math.floor(u * 8), Math.floor(v * 8), 811);
+    const pebbleD = Math.hypot(px, py);
+    const pebble = cellSeed > 0.72 && pebbleD < 0.19 ? (1.0 - pebbleD / 0.19) * 0.42 : 0.0;
+    return macroMoss * 0.5 + fineSoil * 0.3 + grit * 0.12 + pebble;
+  };
+
+  const groundNormalMap = heightFieldToNormalTexture(gSize, groundHeightAt, 5.2, true);
+  groundNormalMap.repeat.set(16, 16);
+
+  for (let y = 0; y < gSize; y++) {
+    for (let x = 0; x < gSize; x++) {
+      const u = x / gSize;
+      const v = y / gSize;
+      const mossPatch = tileableFBM(u, v, 6, 4, 521);
+      const soilGrain = tileableFBM(u, v, 24, 3, 613);
+      const microFleck = hash2(x, y, 919);
+
+      const cellSeed = hash2(Math.floor(u * 8), Math.floor(v * 8), 811);
+      const px = ((u * 8) % 1) - 0.5;
+      const py = ((v * 8) % 1) - 0.5;
+      const isPebble = cellSeed > 0.72 && Math.hypot(px, py) < 0.17;
+
+      // Rich dark forest loam blended with velvety emerald moss & warm olive clover
+      const mMix = Math.min(1.0, Math.max(0.0, (mossPatch - 0.28) * 1.9));
+      let r = 38 * (1 - mMix) + (42 + soilGrain * 28) * mMix;
+      let g = 31 * (1 - mMix) + (78 + soilGrain * 34) * mMix;
+      let b = 22 * (1 - mMix) + (32 + soilGrain * 18) * mMix;
+
+      if (isPebble) {
+        const shade = 0.72 + microFleck * 0.22;
+        r = 112 * shade;
+        g = 104 * shade;
+        b = 98 * shade;
+      } else if (microFleck > 0.9965) {
+        // Rare fallen blush rose petal fleck resting naturally on the soil
+        r = 212;
+        g = 128;
+        b = 148;
+      }
+
+      const idx = (y * gSize + x) * 4;
+      gColorData[idx] = Math.min(255, Math.max(0, Math.round(r)));
+      gColorData[idx + 1] = Math.min(255, Math.max(0, Math.round(g)));
+      gColorData[idx + 2] = Math.min(255, Math.max(0, Math.round(b)));
+      gColorData[idx + 3] = 255;
+
+      // Damp soil/pebbles reflect moonlight subtly; mossy patches stay soft & matte
+      const rough = isPebble ? 115 : Math.round(188 + mMix * 48 - soilGrain * 28);
+      gRoughData[idx] = rough;
+      gRoughData[idx + 1] = rough;
+      gRoughData[idx + 2] = rough;
+      gRoughData[idx + 3] = 255;
+    }
+  }
+
+  const groundAlbedoMap = new THREE.DataTexture(gColorData, gSize, gSize, THREE.RGBAFormat);
+  groundAlbedoMap.colorSpace = THREE.SRGBColorSpace;
+  groundAlbedoMap.wrapS = THREE.RepeatWrapping;
+  groundAlbedoMap.wrapT = THREE.RepeatWrapping;
+  groundAlbedoMap.repeat.set(16, 16);
+  groundAlbedoMap.minFilter = THREE.LinearMipmapLinearFilter;
+  groundAlbedoMap.magFilter = THREE.LinearFilter;
+  groundAlbedoMap.generateMipmaps = true;
+  groundAlbedoMap.needsUpdate = true;
+
+  const groundRoughnessMap = new THREE.DataTexture(gRoughData, gSize, gSize, THREE.RGBAFormat);
+  groundRoughnessMap.wrapS = THREE.RepeatWrapping;
+  groundRoughnessMap.wrapT = THREE.RepeatWrapping;
+  groundRoughnessMap.repeat.set(16, 16);
+  groundRoughnessMap.needsUpdate = true;
+
   return {
     petalNormalMap,
     leafNormalMap,
@@ -204,5 +287,8 @@ export function createProceduralTextures() {
     stoneNormalMap,
     moonNormalMap,
     moonAlbedoMap,
+    groundAlbedoMap,
+    groundNormalMap,
+    groundRoughnessMap,
   };
 }

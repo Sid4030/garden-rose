@@ -26,6 +26,7 @@ import {
 import { createButterflyFlock, createAtmosphereParticles } from './butterflies.js';
 import { createAsciiSpiritFlowers } from './asciiFlowers.js';
 import { createFountainCat } from './cat.js';
+import { createStorybookLanternsAndGroundHeart } from './lanterns.js';
 import { GardenAudio } from './audio.js';
 
 // --- Five Heavenly Aura & Butterfly Themes ---
@@ -236,12 +237,16 @@ scene.add(createCelestialRoseArchway(sharedUniforms, textures).group);
 const asciiSpiritFlowers = createAsciiSpiritFlowers(sharedUniforms);
 scene.add(asciiSpiritFlowers.group);
 
-// Articulated Realistic 3D Ragdoll Cat strolling & splashing inside the circular fountain pool!
+// Articulated Cute Minecraft Voxel Cat strolling naturally inside the fountain pool
 const fountainCat = createFountainCat(sharedUniforms, (wx, wz, t) => {
   reflectionPool.triggerWaterRipple(wx, wz, t);
 });
 scene.add(fountainCat.group);
 scene.add(fountainCat.splashPoints);
+
+// Grounded Glowing Heart-Shaped Flower Bed + Mossy Stone Garden Lamps + Rising Tangled Sky Lanterns!
+const storybookLanterns = createStorybookLanternsAndGroundHeart(sharedUniforms, textures);
+scene.add(storybookLanterns.group);
 
 const grassMeadow = createGrassMeadow(sharedUniforms, isTouchDevice ? 96000 : 155000);
 scene.add(grassMeadow);
@@ -895,6 +900,7 @@ function animate(timestamp) {
     updateBursts(dt);
     fountainCat.update(dt, ambientClock);
     fountainWaterfall.updateHearts(ambientClock);
+    storybookLanterns.update(ambientClock);
 
     if (hasEntered) {
       storyTime += dt;

@@ -333,7 +333,7 @@ export function createFountainCat(sharedUniforms, onPawSplash) {
     }
   }
 
-  // ---- Cute Bouncy Walk / Hop Choreography strictly inside the Fountain Pool Circle ----
+  // ---- Calm, Realistic Grounded Cat Walking Cycle strictly inside the Fountain Pool ----
   let orbitAngle = 0.68;
   let catTime = 0;
   let lastWakeTime = 0;
@@ -341,63 +341,64 @@ export function createFountainCat(sharedUniforms, onPawSplash) {
   function update(dt, elapsed) {
     catTime += dt;
 
-    const speedCycle = Math.sin(catTime * 0.36);
-    const isPausing = speedCycle < -0.66;
-    const isTrotting = speedCycle > 0.34;
-    const angularSpeed = isPausing ? 0.0 : isTrotting ? 0.25 : 0.15;
+    // Gentle natural rhythm: calm steady stroll across shallow water -> brief curious pause
+    const speedCycle = Math.sin(catTime * 0.28);
+    const isPausing = speedCycle < -0.68;
+    const angularSpeed = isPausing ? 0.0 : 0.115;
 
     orbitAngle += angularSpeed * dt;
 
-    const radius = 3.24 + Math.sin(orbitAngle * 2.0) * 0.38;
+    const radius = 3.24 + Math.sin(orbitAngle * 2.0) * 0.34;
     const x = Math.cos(orbitAngle) * radius;
     const z = Math.sin(orbitAngle) * radius;
 
     const nextA = orbitAngle + 0.05;
-    const nextR = 3.24 + Math.sin(nextA * 2.0) * 0.38;
+    const nextR = 3.24 + Math.sin(nextA * 2.0) * 0.34;
     const nx = Math.cos(nextA) * nextR;
     const nz = Math.sin(nextA) * nextR;
 
-    root.position.set(x, WATER_LEVEL + 0.018, z);
-    root.lookAt(nx, WATER_LEVEL + 0.018, nz);
+    // Keep paws planted naturally right at water level (zero floating or exaggerated jumping!)
+    root.position.set(x, WATER_LEVEL - 0.015, z);
+    root.lookAt(nx, WATER_LEVEL - 0.015, nz);
 
-    const gaitFreq = isTrotting ? 10.5 : 6.5;
-    const swingAmp = isPausing ? 0.0 : isTrotting ? 0.58 : 0.38;
+    const gaitFreq = 4.6;
+    const swingAmp = isPausing ? 0.0 : 0.26;
 
-    // Adorable bouncy Minecraft chibi hop while walking/trotting!
+    // Very subtle natural breathing / stride weight shift (normal cat walk!)
     bodyRig.position.y = isPausing
-      ? Math.sin(catTime * 2.8) * 0.01
-      : Math.abs(Math.sin(catTime * gaitFreq)) * (isTrotting ? 0.055 : 0.032);
-    bodyRig.rotation.z = isPausing ? 0.0 : Math.sin(catTime * gaitFreq) * 0.045;
+      ? Math.sin(catTime * 1.9) * 0.004
+      : Math.abs(Math.sin(catTime * gaitFreq)) * 0.009;
+    bodyRig.rotation.z = isPausing ? 0.0 : Math.sin(catTime * gaitFreq) * 0.018;
 
-    // Curious tilted chibi head gaze!
+    // Calm curious head turn
     headGroup.rotation.y = isPausing
-      ? Math.sin(catTime * 1.45) * 0.45
-      : Math.sin(catTime * 0.9) * 0.14;
-    headGroup.rotation.z = isPausing ? Math.sin(catTime * 1.1) * 0.14 : Math.sin(catTime * 1.4) * 0.05;
+      ? Math.sin(catTime * 1.15) * 0.36
+      : Math.sin(catTime * 0.65) * 0.1;
+    headGroup.rotation.z = isPausing ? Math.sin(catTime * 0.9) * 0.06 : 0.0;
 
     for (const leg of legs) {
       const wave = Math.sin(catTime * gaitFreq + leg.phase);
       leg.pivot.rotation.x = wave * swingAmp;
 
-      const isDown = wave < -0.25;
+      const isDown = wave < -0.22;
       if (isDown && !leg.wasDown && !isPausing) {
         leg.pivot.getWorldPosition(tmpPawWorld);
-        emitSplashAt(tmpPawWorld, isTrotting ? 1.18 : 0.85);
+        emitSplashAt(tmpPawWorld, 0.72);
         if (onPawSplash) onPawSplash(tmpPawWorld.x, tmpPawWorld.z, elapsed);
       }
       leg.wasDown = isDown;
     }
 
-    if (!isPausing && elapsed - lastWakeTime > (isTrotting ? 0.4 : 0.68)) {
+    if (!isPausing && elapsed - lastWakeTime > 0.78) {
       lastWakeTime = elapsed;
       if (onPawSplash) onPawSplash(x, z, elapsed);
     }
 
-    // Happy wagging blocky tail!
+    // Calm graceful tail swish
     for (let s = 0; s < tailSegments.length; s++) {
-      const wag = Math.sin(catTime * (isTrotting ? 6.2 : 3.8) - s * 0.6);
-      tailSegments[s].rotation.z = wag * (0.2 + s * 0.06);
-      tailSegments[s].rotation.x = s === 0 ? -0.68 : 0.15;
+      const wag = Math.sin(catTime * 2.2 - s * 0.5);
+      tailSegments[s].rotation.z = wag * (0.1 + s * 0.03);
+      tailSegments[s].rotation.x = s === 0 ? -0.58 : 0.12;
     }
 
     // Update ballistic water-splash droplets falling cleanly back into the pond!

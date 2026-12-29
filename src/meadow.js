@@ -76,11 +76,10 @@ export function createGroundMesh(sharedUniforms, textures = {}) {
 
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cMoss = new THREE.Color('#183717');
-  const cMeadow = new THREE.Color('#2a5520');
-  const cClover = new THREE.Color('#396725');
-  const cPath = new THREE.Color('#20341a');
-  const cContactAO = new THREE.Color('#0a1b10');
+  const cBase = new THREE.Color('#c9d0bd');
+  const cRich = new THREE.Color('#95ab82');
+  const cPath = new THREE.Color('#8f7f6c');
+  const cContactAO = new THREE.Color('#2a3126');
   const tmp = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++) {
@@ -92,17 +91,17 @@ export function createGroundMesh(sharedUniforms, textures = {}) {
     const r = Math.hypot(x, z);
     const pDist = distanceToPath(x, z);
     const pathBlend = 1.0 - THREE.MathUtils.smoothstep(pDist, 0.45, 1.35);
-    const noise = Math.sin(x * 0.45) * Math.cos(z * 0.45) * 0.5 + 0.5;
-    const fineNoise = Math.sin(x * 1.3 + z * 0.9) * 0.5 + 0.5;
-    // Contact ambient occlusion under the central rose urn & around water banks
-    const centerAO = 0.52 * (1.0 - THREE.MathUtils.smoothstep(r, 0.35, 1.45));
+    const noise = Math.sin(x * 0.42) * Math.cos(z * 0.38) * 0.5 + 0.5;
+    // Contact ambient occlusion under the central rose urn & around wet fountain banks
+    const centerAO = 0.55 * (1.0 - THREE.MathUtils.smoothstep(r, 0.35, 1.48));
+    const bankWet =
+      r > 5.0 && r < 6.1 ? 0.32 * (1.0 - Math.abs(r - 5.5) / 0.6) : 0.0;
 
     tmp
-      .copy(cMoss)
-      .lerp(cMeadow, noise)
-      .lerp(cClover, fineNoise * 0.45)
+      .copy(cBase)
+      .lerp(cRich, noise * 0.55)
       .lerp(cPath, pathBlend * 0.65)
-      .lerp(cContactAO, centerAO);
+      .lerp(cContactAO, Math.min(0.75, centerAO + bankWet));
 
     colors[i * 3] = tmp.r;
     colors[i * 3 + 1] = tmp.g;
@@ -112,11 +111,13 @@ export function createGroundMesh(sharedUniforms, textures = {}) {
   geo.computeVertexNormals();
 
   const mat = new THREE.MeshStandardMaterial({
+    map: textures.groundAlbedoMap || null,
     vertexColors: true,
-    normalMap: textures.stoneNormalMap || null,
-    normalScale: new THREE.Vector2(0.4, 0.4),
-    roughness: 0.86,
-    metalness: 0.02,
+    normalMap: textures.groundNormalMap || textures.stoneNormalMap || null,
+    normalScale: new THREE.Vector2(0.92, 0.92),
+    roughnessMap: textures.groundRoughnessMap || null,
+    roughness: 0.92,
+    metalness: 0.03,
   });
 
   const mesh = new THREE.Mesh(geo, mat);
