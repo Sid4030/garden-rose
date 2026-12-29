@@ -114,9 +114,6 @@
           <button id="quote-btn" type="button" class="hud-link">
             <span>New Quote</span>
           </button>
-          <button id="code-toggle-btn" type="button" class="hud-link hide-xs" aria-pressed="false">
-            <span>Craft</span>
-          </button>
           <button id="audio-btn" type="button" class="hud-link" aria-label="Toggle ambient music">
             <span id="audio-label">Sound</span>
           </button>
@@ -199,7 +196,7 @@
           <div class="dock-group">
             <button id="bloom-btn" type="button" class="dock-tab">Re-Bloom</button>
             <button id="replay-btn" type="button" class="dock-tab">Replay</button>
-            <button id="personalize-btn" type="button" class="dock-tab dock-accent">Gift Link</button>
+           
           </div>
 
           <span class="dock-divider" aria-hidden="true"></span>
@@ -208,39 +205,6 @@
         </div>
       </footer>
     </div>
-
-    <!-- Sender Gift Personalizer Dialog (hidden automatically when opened with ?gift=1) -->
-    <dialog id="personalize-dialog" class="stationery-dialog" aria-labelledby="personalize-heading">
-      <form id="personalize-form" class="personalize-sheet" method="dialog">
-        <div class="letter-top">
-          <span class="dock-eyebrow">Shareable Link</span>
-          <button
-            id="close-personalize-btn"
-            type="button"
-            class="plate-close"
-            aria-label="Close personalizer"
-          >
-            ×
-          </button>
-        </div>
-        <h2 id="personalize-heading" class="letter-title">Customize Before Sending</h2>
-        <p class="personalize-help">
-          Copy a clean gift link (`?gift=1` hides this button for your recipient).
-        </p>
-
-        <label class="field">
-          <span>Recipient’s name</span>
-          <input id="input-to" type="text" maxlength="48" placeholder="Vrinda" />
-        </label>
-
-        <div class="dialog-actions">
-          <button id="copy-link-btn" type="button" class="stationery-submit">
-            Copy Clean Gift Link
-          </button>
-        </div>
-        <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
-      </form>
-    </dialog>
 
     <script type="module" src="/src/main.js"></script>
   </body>

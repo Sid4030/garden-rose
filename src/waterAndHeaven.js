@@ -1007,6 +1007,162 @@ export function createFountainWaterfall(sharedUniforms, textures, reflectTexture
     rightHeart.rotation.y = -0.45 - Math.sin(time * 0.6) * 0.18;
   }
 
+  // ===== Grand Flower Cascade: a wide 3-tier terraced waterfall draped in blossoms =====
+  {
+    const gf = new THREE.Group();
+    gf.position.set(0, WATER_LEVEL, -6.4);
+    const tiers = [
+      { w: 6.2, top: 0.8, z: 0.0 },
+      { w: 4.8, top: 1.65, z: -0.95 },
+      { w: 3.4, top: 2.5, z: -1.9 },
+    ];
+    const rnd = (() => {
+      let s = 4242;
+      return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    })();
+    const blossoms = [];
+    const leaves = [];
+
+    tiers.forEach((t, i) => {
+      const prevTop = i === 0 ? 0 : tiers[i - 1].top;
+      const block = new THREE.Mesh(new THREE.BoxGeometry(t.w, t.top, 1.0), stoneMat);
+      block.position.set(0, t.top / 2, t.z);
+      block.castShadow = true;
+      block.receiveShadow = true;
+      gf.add(block);
+
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(t.w + 0.1, 0.07, 1.06), goldTrimMat);
+      lip.position.set(0, t.top + 0.01, t.z);
+      gf.add(lip);
+
+      // Wide glassy water sheet spilling over the lip
+      const sheetH = t.top - prevTop + 0.05;
+      const sheetW = t.w - 0.9;
+      const geo = new THREE.PlaneGeometry(sheetW, sheetH, 20, 14);
+      const p = geo.attributes.position;
+      for (let k = 0; k < p.count; k++) {
+        const yn = (p.getY(k) + sheetH / 2) / sheetH; // 0 bottom .. 1 top
+        const bulge = Math.pow(Math.max(0, 1 - yn), 0.7) * 0.26;
+        p.setZ(k, bulge + Math.sin(p.getX(k) * 3.0 + i) * 0.012);
+      }
+      geo.computeVertexNormals();
+      const sheet = new THREE.Mesh(geo, waterfallMat);
+      sheet.position.set(0, prevTop + sheetH / 2 - 0.02, t.z + 0.52);
+      sheet.renderOrder = 3;
+      gf.add(sheet);
+      reflectConsumers.push(sheet);
+
+      // Water-filled terrace surface behind each lip
+      const terrace = new THREE.Mesh(new THREE.PlaneGeometry(sheetW, 0.9), basinWaterMat);
+      terrace.rotation.x = -Math.PI / 2;
+      terrace.position.set(0, t.top + 0.045, t.z + 0.02);
+      gf.add(terrace);
+
+      // Flower garlands: along both ends of each lip and tumbling down the sides
+      for (const side of [-1, 1]) {
+        const n = 7 + i * 2;
+        for (let k = 0; k < n; k++) {
+          const u = k / (n - 1);
+          blossoms.push({
+            x: side * (t.w / 2 - 0.1 - u * 0.55 + (rnd() - 0.5) * 0.18),
+            y: t.top + 0.06 + rnd() * 0.2 - u * 0.05,
+            z: t.z + (rnd() - 0.5) * 0.9,
+            s: 0.9 + rnd() * 0.8,
+          });
+        }
+        // vines cascading down the front corners
+        const drop = t.top - prevTop;
+        for (let k = 0; k < 5; k++) {
+          blossoms.push({
+            x: side * (t.w / 2 + 0.02 + (rnd() - 0.5) * 0.1),
+            y: t.top - (k / 4) * drop * 0.9,
+            z: t.z + 0.55 + rnd() * 0.12,
+            s: 0.7 + rnd() * 0.6,
+          });
+        }
+      }
+      // front-edge blossoms nestled at the foot of each sheet
+      for (let k = 0; k < 9; k++) {
+        blossoms.push({
+          x: (k / 8 - 0.5) * (t.w - 0.3) + (rnd() - 0.5) * 0.2,
+          y: prevTop + 0.07 + rnd() * 0.06,
+          z: t.z + 0.82 + rnd() * 0.12,
+          s: 0.8 + rnd() * 0.7,
+        });
+      }
+    });
+
+    // Crown: a bouquet burst atop the highest tier
+    for (let k = 0; k < 16; k++) {
+      const a = rnd() * TAU;
+      const r = Math.sqrt(rnd()) * 1.1;
+      blossoms.push({
+        x: Math.cos(a) * r * 1.2,
+        y: 2.58 + rnd() * 0.25,
+        z: -1.9 - 0.2 + Math.sin(a) * r * 0.35,
+        s: 1.0 + rnd() * 0.9,
+      });
+    }
+
+    // Foliage puffs behind & beneath the blossoms
+    for (const b of blossoms) {
+      leaves.push({ x: b.x + (rnd() - 0.5) * 0.12, y: b.y - 0.07, z: b.z - 0.04, s: b.s });
+    }
+
+    const blossomGeo = new THREE.IcosahedronGeometry(0.1, 1);
+    const palette = ['#ff8fb4', '#ffd0e0', '#fff2e8', '#e9b6ff', '#ffb27a', '#ff6f9c'].map(
+      (c) => new THREE.Color(c)
+    );
+    const blossomMat = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      roughness: 0.55,
+      emissive: new THREE.Color('#ff9ac0'),
+      emissiveIntensity: 0.12,
+    });
+    const blossomInst = new THREE.InstancedMesh(blossomGeo, blossomMat, blossoms.length);
+    const leafInst = new THREE.InstancedMesh(
+      new THREE.IcosahedronGeometry(0.12, 1),
+      new THREE.MeshStandardMaterial({ color: '#4f8a55', roughness: 0.85 }),
+      leaves.length
+    );
+    const dm = new THREE.Object3D();
+    blossoms.forEach((b, k) => {
+      dm.position.set(b.x, b.y, b.z);
+      dm.scale.set(b.s * 1.5, b.s * 1.1, b.s * 1.5);
+      dm.rotation.set(rnd() * 3, rnd() * 3, 0);
+      dm.updateMatrix();
+      blossomInst.setMatrixAt(k, dm.matrix);
+      blossomInst.setColorAt(k, palette[k % palette.length]);
+    });
+    leaves.forEach((l, k) => {
+      dm.position.set(l.x, l.y, l.z);
+      dm.scale.set(l.s * 1.9, l.s * 1.1, l.s * 1.9);
+      dm.rotation.set(0, rnd() * 3, 0);
+      dm.updateMatrix();
+      leafInst.setMatrixAt(k, dm.matrix);
+    });
+    blossomInst.instanceMatrix.needsUpdate = true;
+    if (blossomInst.instanceColor) blossomInst.instanceColor.needsUpdate = true;
+    leafInst.instanceMatrix.needsUpdate = true;
+    leafInst.castShadow = true;
+    gf.add(leafInst, blossomInst);
+
+    // Real rose heads as hero accents
+    const heroSpots = [
+      [-2.9, 0.95, 0.4], [2.9, 0.95, 0.4], [-2.3, 1.8, -0.55], [2.3, 1.8, -0.55],
+      [-1.6, 2.65, -1.5], [1.6, 2.65, -1.5], [0, 2.75, -2.1], [-0.7, 2.7, -1.8], [0.7, 2.7, -1.8],
+    ];
+    heroSpots.forEach(([x, y, z], k) => {
+      const r = new THREE.Mesh(miniRoseGeo, miniRoseMat);
+      r.position.set(x, y + 0.05, z);
+      r.scale.setScalar(1.7);
+      r.rotation.set(0.3, k * 1.3, 0);
+      gf.add(r);
+    });
+
+    group.add(gf);
+  }
+
   return { group, mistMat, waterfallMat, reflectConsumers, updateHearts };
 }
 

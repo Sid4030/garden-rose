@@ -105,7 +105,6 @@ const SWEET_QUOTES = [
 // --- URL Query Personalization (?to=...&gift=1) ---
 const params = new URLSearchParams(window.location.search);
 const recipientName = (params.get('to') || '').trim() || 'Vrinda';
-const isGiftMode = params.get('gift') === '1';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTouchDevice =
@@ -113,16 +112,12 @@ const isTouchDevice =
   window.matchMedia('(pointer: coarse)').matches;
 
 const introDedication = document.getElementById('intro-dedication');
-const personalizeBtn = document.getElementById('personalize-btn');
 const chapterMessage = document.getElementById('chapter-name');
 
 introDedication.textContent = `For Dear ${recipientName}`;
 document.title = 'rose-garden';
 if (recipientName.toLowerCase() !== 'vrinda') {
   chapterMessage.textContent = `${recipientName.toLowerCase()} abhi etna bana ha but i think i can improve this`;
-}
-if (isGiftMode) {
-  personalizeBtn.style.display = 'none';
 }
 
 const SHADER_SNIPPETS = [
@@ -255,7 +250,7 @@ function fountainRimPerch(side, localAng = side * -0.68) {
   const lz = Math.cos(localAng) * 0.72 * fScale;
   return {
     x: baseX + lx * Math.cos(fRotY) + lz * Math.sin(fRotY),
-    y: 0.02 + 0.96 * fScale,
+    y: -0.08 + 0.95 * fScale,
     z: baseZ - lx * Math.sin(fRotY) + lz * Math.cos(fRotY),
   };
 }
@@ -751,18 +746,6 @@ document.getElementById('pause-btn').addEventListener('click', () => {
   sharedUniforms.uWindStrength.value = isPaused ? 0.0 : prefersReducedMotion ? 0.2 : 1.0;
 });
 
-// Shader note toggle
-const codeToggleBtn = document.getElementById('code-toggle-btn');
-const codeWhisperEl = document.getElementById('code-whisper');
-let showCodeWhisper = false;
-function setCodeOpen(open) {
-  showCodeWhisper = open;
-  codeToggleBtn.setAttribute('aria-pressed', String(showCodeWhisper));
-  codeWhisperEl.classList.toggle('is-hidden', !showCodeWhisper);
-}
-codeToggleBtn.addEventListener('click', () => setCodeOpen(!showCodeWhisper));
-document.getElementById('close-code-btn').addEventListener('click', () => setCodeOpen(false));
-
 // Sky Mood buttons
 document.querySelectorAll('[data-mood]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -812,36 +795,6 @@ document.getElementById('replay-btn').addEventListener('click', () => {
     b.classList.toggle('is-active', b.dataset.mood === 'auto');
   });
   flashVrindaMessage(5500);
-});
-
-// Gift Link Personalizer Dialog
-const personalizeDialog = document.getElementById('personalize-dialog');
-const inputTo = document.getElementById('input-to');
-const copyFeedback = document.getElementById('copy-feedback');
-inputTo.value = recipientName;
-
-personalizeBtn.addEventListener('click', () => {
-  copyFeedback.textContent = '';
-  personalizeDialog.showModal();
-});
-document.getElementById('close-personalize-btn').addEventListener('click', () => {
-  personalizeDialog.close();
-});
-personalizeDialog.addEventListener('click', (e) => {
-  if (e.target === personalizeDialog) personalizeDialog.close();
-});
-
-document.getElementById('copy-link-btn').addEventListener('click', async () => {
-  const url = new URL(window.location.origin + window.location.pathname);
-  if (inputTo.value.trim()) url.searchParams.set('to', inputTo.value.trim());
-  url.searchParams.set('gift', '1');
-
-  try {
-    await navigator.clipboard.writeText(url.toString());
-    copyFeedback.textContent = 'Copied clean gift link — editor hides for your recipient.';
-  } catch {
-    copyFeedback.textContent = url.toString();
-  }
 });
 
 // --- Sky Clock & Atmosphere ---
