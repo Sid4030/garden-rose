@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
+    />
+    <title>Rosarium — For Dear Vrinda</title>
+    <meta
+      name="description"
+      content="A living moonlit fountain sanctuary of roses, peonies, silk poppies, watercolor blooms, and golden sunflowers — grown for Vrinda."
+    />
+    <meta property="og:title" content="Rosarium — For Dear Vrinda" />
+    <meta
+      property="og:description"
+      content="Step into a moonlit fountain garden where flowers bloom open for you and butterflies shift with your mood."
+    />
+    <meta name="theme-color" content="#0d0815" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23160d1e'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23f4a3bc'%3E%E2%9C%A7%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- Live 3D Heavenly Fountain & Flower Sanctuary -->
+    <canvas id="garden-canvas" aria-label="Interactive 3D moonlit fountain garden for Vrinda"></canvas>
+
+    <!-- Delicate Peripheral Flying 3D ASCII Whispers & Heart Constellation -->
+    <canvas id="ascii-canvas" class="ascii-canvas" aria-hidden="true"></canvas>
+
+    <!-- Subtle Cinema Letterbox Bars (Part smoothly on Enter) -->
+    <div id="cinema-bars" class="cinema-bars" aria-hidden="true">
+      <div class="bar-top"></div>
+      <div class="bar-bottom"></div>
+    </div>
+
+    <!-- Boutique Video-Game Title Screen (For Dear Vrinda right above Rosarium!) -->
+    <section id="intro-veil" class="game-entry" aria-labelledby="intro-title">
+      <div class="title-lockup">
+        <p id="intro-dedication" class="title-dedication">For Dear Vrinda</p>
+
+        <div class="title-wordmark-wrap">
+          <h1 id="intro-title" class="title-wordmark">Rosarium</h1>
+          <div class="title-rule" aria-hidden="true">
+            <span class="rule-line"></span>
+            <span class="rule-diamond"></span>
+            <span class="rule-line"></span>
+          </div>
+          <p class="title-tagline">where the flowers never wilt</p>
+        </div>
+
+        <nav class="game-menu" aria-label="Title menu">
+          <button id="enter-garden-btn" type="button" class="menu-item menu-primary">
+            <span class="menu-marker" aria-hidden="true">◇</span>
+            <span>Enter Garden</span>
+          </button>
+        </nav>
+
+        <div class="entry-aura-row" role="group" aria-label="Butterfly and moonlight palette">
+          <div id="entry-theme-pills" class="aura-dots"></div>
+          <span id="entry-aura-name" class="aura-name">Rose Quartz</span>
+        </div>
+
+        <p class="entry-hint">Best with sound · Tap water &amp; blooms once inside</p>
+      </div>
+    </section>
+
+    <!-- Centered Hinglish Note During Aerial Fly-In (shows for ~3 seconds) -->
+    <div id="chapter-banner" class="chapter-banner is-hidden" aria-live="polite">
+      <span class="chapter-numeral">FOR VRINDA</span>
+      <p id="chapter-name" class="chapter-message">
+        vrinda abhi etna bana ha but i think i can improve this
+      </p>
+    </div>
+
+    <!-- Refined Minimalist Editorial HUD -->
+    <div id="hud" class="hud is-hidden">
+      <!-- Whisper-Thin Top Bar (Read Letter removed, replaced by interactive Quote!) -->
+      <header class="top-bar">
+        <div class="top-left-group">
+          <div class="clock-readout" aria-live="off">
+            <span id="clock-time" class="clock-time">18:50</span>
+            <span id="clock-icon" class="clock-icon" aria-hidden="true">☀</span>
+            <span id="clock-phase" class="clock-phase">Golden Hour</span>
+          </div>
+
+          <span class="top-divider hide-xs" aria-hidden="true"></span>
+
+          <div
+            id="hud-theme-swatches"
+            class="aura-dots hud-dots"
+            role="group"
+            aria-label="Butterfly and moonlight color"
+          ></div>
+        </div>
+
+        <div class="top-controls" role="toolbar" aria-label="Garden controls">
+          <button id="quote-btn" type="button" class="hud-link">
+            <span>New Quote</span>
+          </button>
+          <button id="code-toggle-btn" type="button" class="hud-link hide-xs" aria-pressed="false">
+            <span>Craft</span>
+          </button>
+          <button id="audio-btn" type="button" class="hud-link" aria-label="Toggle ambient music">
+            <span id="audio-label">Sound</span>
+          </button>
+          <button id="pause-btn" type="button" class="hud-link">
+            <span id="pause-label">Pause</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Floating Random Cute Sweet Quote Stage (tap anywhere on quote for another!) -->
+      <main id="poetry-stage" class="poetry-stage" aria-live="polite">
+        <p id="verse-overline" class="verse-overline">A SWEET THOUGHT</p>
+        <h2 id="verse-heading" class="verse-heading">“Some people make the whole room feel like golden hour.”</h2>
+        <p id="verse-body" class="verse-body">
+          Tap the water for ripples, or any flower to watch the butterflies follow it.
+        </p>
+      </main>
+
+      <!-- Botanical Specimen Plate (Selected Rose / Peony / Poppy / Watercolor / Sunflower) -->
+      <aside id="rose-card" class="specimen-plate is-hidden" aria-live="polite">
+        <div class="plate-head">
+          <span id="rose-swatch" class="plate-swatch" aria-hidden="true"></span>
+          <div class="plate-titles">
+            <p id="rose-subtitle" class="plate-subtitle">Grandiflora Crimson Velvet</p>
+            <h3 id="rose-title" class="plate-title">Rosa 'Rouge Éternel'</h3>
+          </div>
+          <button id="rose-card-close" type="button" class="plate-close" aria-label="Close flower note">
+            ×
+          </button>
+        </div>
+        <p id="rose-meaning" class="plate-meaning">
+          For unwavering devotion and the quiet warmth that turns moments into forever.
+        </p>
+        <p class="plate-caption">Butterflies, fountain mist &amp; ripples attuned to this bloom</p>
+      </aside>
+
+      <!-- Quiet Shader Script Footnote -->
+      <aside id="code-whisper" class="shader-note is-hidden" aria-label="Rendering shader snippet">
+        <div class="shader-note-head">
+          <span class="shader-file">rosarium.glsl</span>
+          <button id="close-code-btn" type="button" class="plate-close" aria-label="Close shader note">
+            ×
+          </button>
+        </div>
+        <pre id="code-content" class="shader-pre"></pre>
+      </aside>
+
+      <!-- Single Airy Bottom Editorial Dock (Horizontal Snap-Scroll on Mobile!) -->
+      <footer class="bottom-dock">
+        <div class="dock-scroll">
+          <div class="dock-group" role="group" aria-label="Garden flowers">
+            <span class="dock-eyebrow hide-sm">Blooms</span>
+            <div id="variety-pills" class="dock-links"></div>
+          </div>
+
+          <span class="dock-divider" aria-hidden="true"></span>
+
+          <div class="dock-group" role="group" aria-label="Sky mood">
+            <button type="button" class="dock-tab is-active" data-mood="auto">Auto</button>
+            <button type="button" class="dock-tab" data-mood="golden">Golden</button>
+            <button type="button" class="dock-tab" data-mood="dusk">Dusk</button>
+            <button type="button" class="dock-tab" data-mood="night">Moon</button>
+          </div>
+
+          <span class="dock-divider" aria-hidden="true"></span>
+
+          <div class="dock-group">
+            <button id="bloom-btn" type="button" class="dock-tab">Re-Bloom</button>
+            <button id="replay-btn" type="button" class="dock-tab">Replay</button>
+            <button id="personalize-btn" type="button" class="dock-tab dock-accent">Gift Link</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Sender Gift Personalizer Dialog (hidden automatically when opened with ?gift=1) -->
+    <dialog id="personalize-dialog" class="stationery-dialog" aria-labelledby="personalize-heading">
+      <form id="personalize-form" class="personalize-sheet" method="dialog">
+        <div class="letter-top">
+          <span class="dock-eyebrow">Shareable Link</span>
+          <button
+            id="close-personalize-btn"
+            type="button"
+            class="plate-close"
+            aria-label="Close personalizer"
+          >
+            ×
+          </button>
+        </div>
+        <h2 id="personalize-heading" class="letter-title">Customize Before Sending</h2>
+        <p class="personalize-help">
+          Copy a clean gift link (`?gift=1` hides this button for your recipient).
+        </p>
+
+        <label class="field">
+          <span>Recipient’s name</span>
+          <input id="input-to" type="text" maxlength="48" placeholder="Vrinda" />
+        </label>
+
+        <div class="dialog-actions">
+          <button id="copy-link-btn" type="button" class="stationery-submit">
+            Copy Clean Gift Link
+          </button>
+        </div>
+        <p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
